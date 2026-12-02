@@ -3094,7 +3094,7 @@ body.light-mode select {
 .timeHub-section-header {
   display: flex;
   align-items: center;
-  padding-right: 5px;
+  padding-right: 12px;
   justify-content: space-between;
   gap: 12px;
 }
