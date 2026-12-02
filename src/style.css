@@ -2724,18 +2724,20 @@ body.light-mode .connect-calendar-button:hover {
   display: flex;
   flex-direction: column;
   width: 100%;
-  gap: 8px;
-  overflow-y: auto;
+  gap: 0;
+
+  flex: 1;
   min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+
   scrollbar-width: none;
   overflow-anchor: none;
 }
 
-
 .timeHub-list::-webkit-scrollbar {
   display: none;
 }
-
 
 
 
@@ -3083,6 +3085,7 @@ body.light-mode select {
 .timeHub-astronomy {
   display: flex;
   flex-direction: column;
+  flex-shrink: 0;
   gap: 12px;
   padding: 18px 0;
   border-bottom: 1px solid var(--color-panel-border);
@@ -3186,8 +3189,11 @@ body.light-mode select {
   flex-direction: column;
   gap: 5px;
   padding-top: 18px;
-}
 
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
 
 
 .timeHub-item {
