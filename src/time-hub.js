@@ -292,36 +292,58 @@ async function deleteTimeLocation(id) {
 // RENDER =========================================================
 
 function renderTimeLocations() {
-
   if (!timeHubList) return;
 
-  const sortedLocations = [...timeLocations].sort((a, b) => {
+  const localTimezone =
+    Intl.DateTimeFormat().resolvedOptions().timeZone;
 
+  const sortedLocations = [...timeLocations].sort((a, b) => {
     const timeA = getMinutesInTimezone(a.timezone);
     const timeB = getMinutesInTimezone(b.timezone);
-
     return timeA - timeB;
   });
 
   timeHubList.innerHTML = "";
 
+  // Il conteggio considera solo le città salvate
   if (countElement) {
     countElement.textContent = sortedLocations.length;
   }
 
+  // LOCAL TIME — elemento fisso, non eliminabile
+  const localItem = document.createElement("div");
+  localItem.className = "timeHub-item timeHub-item-local";
+
+  const localInfo = document.createElement("div");
+  localInfo.className = "timeHub-item-info";
+
+  const localCity = document.createElement("span");
+  localCity.className = "timeHub-city";
+  localCity.textContent = "LOCAL TIME";
+
+  const localCountry = document.createElement("span");
+  localCountry.className = "timeHub-country";
+  localCountry.textContent = localTimezone.replace(/_/g, " ");
+
+  const localTime = document.createElement("span");
+  localTime.className = "timeHub-time";
+  localTime.textContent = getLocalTime(localTimezone);
+
+  localInfo.append(localCity, localCountry);
+  localItem.append(localInfo, localTime);
+  timeHubList.appendChild(localItem);
+
+  // Messaggio se non ci sono ancora città aggiunte
   if (!sortedLocations.length) {
-
-    timeHubList.innerHTML = `
-      <div class="timeHub-empty">
-        Add a city to see its local time.
-      </div>
-    `;
-
+    const emptyMessage = document.createElement("div");
+    emptyMessage.className = "timeHub-empty";
+    emptyMessage.textContent = "Add a city to see its local time.";
+    timeHubList.appendChild(emptyMessage);
     return;
   }
 
+  // Città salvate
   sortedLocations.forEach(location => {
-
     const item = document.createElement("div");
     item.className = "timeHub-item";
 
@@ -348,7 +370,10 @@ function renderTimeLocations() {
     deleteButton.type = "button";
     deleteButton.className = "timeHub-delete";
     deleteButton.textContent = "×";
-    deleteButton.setAttribute("aria-label", `Remove ${location.city}`);
+    deleteButton.setAttribute(
+      "aria-label",
+      `Remove ${location.city}`
+    );
 
     deleteButton.addEventListener("click", () => {
       deleteTimeLocation(location.id);
@@ -356,11 +381,9 @@ function renderTimeLocations() {
 
     info.append(city, country, day);
     item.append(info, time, deleteButton);
-
     timeHubList.appendChild(item);
   });
 }
-
 
 function getLocalTime(timezone) {
 
