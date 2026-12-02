@@ -25,7 +25,7 @@ import { initTodos, openTodoModal } from "./todo.js";
 import { initDailyPlanner } from "./daily-planner.js";
 import { initRoutines, openRoutineModal } from "./routines.js";
 import { initBirthdays, openBirthdayModal } from "./birthdays.js";
-import { initTimeHub } from "./time-hub.js"
+import { initTimeHub, updateTimeHubWeather } from "./time-hub.js"
 import { initBackpacks, openBackpackModal } from "./backpack.js";
 import { isHealthKitAvailable, requestHealthPermission, getTodayHealth } from "./health.js";
 import { initRecap, refreshCalendarEvents } from "./recap.js";
@@ -989,11 +989,8 @@ document.addEventListener("click", (event) => {
 });
 
 
-
-
-
-
-
+// TIME HUB =========================================================
+updateTimeHubWeather(weatherData);
 
 
 
