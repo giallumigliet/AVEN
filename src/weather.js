@@ -44,7 +44,7 @@ export async function getWeather() {
         `${API_URL}?latitude=${lat}` +
         `&longitude=${lon}` +
         `&hourly=temperature_2m,weather_code,precipitation_probability` +
-        `&daily=temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max` +
+        `&daily=temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max,sunrise,sunset` +
         `&forecast_days=7` +
         `&timezone=auto`;
 
