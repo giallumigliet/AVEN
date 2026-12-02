@@ -1,5 +1,6 @@
 
 // time-hub.js
+
 import { auth, db } from "./firebase.js";
 import {
   collection,
@@ -36,6 +37,47 @@ let timeLocations = [];
 let unsubscribeLocations = null;
 let clockInterval = null;
 
+const timeFormatters = new Map();
+const dateFormatters = new Map();
+
+const homeTimezone =
+  Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+
+// FORMATTER CACHE =========================================================
+
+function getTimeFormatter(timezone) {
+  if (!timeFormatters.has(timezone)) {
+    timeFormatters.set(
+      timezone,
+      new Intl.DateTimeFormat("en-GB", {
+        timeZone: timezone,
+        hour: "2-digit",
+        minute: "2-digit",
+        hourCycle: "h23"
+      })
+    );
+  }
+
+  return timeFormatters.get(timezone);
+}
+
+function getDateFormatter(timezone) {
+  if (!dateFormatters.has(timezone)) {
+    dateFormatters.set(
+      timezone,
+      new Intl.DateTimeFormat("en-CA", {
+        timeZone: timezone,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+      })
+    );
+  }
+
+  return dateFormatters.get(timezone);
+}
+
 
 // INITIALIZATION =========================================================
 
@@ -58,6 +100,8 @@ export function initTimeHub(initialWeatherData = null) {
   updateTimeHubPreview();
 
   // Aggiorna gli orologi ogni minuto
+  if (clockInterval) clearInterval(clockInterval);
+
   clockInterval = setInterval(() => {
     renderTimeLocations();
   }, 60000);
@@ -191,7 +235,7 @@ function listenToTimeHub() {
         ...item.data()
       }));
 
-      renderTimeLocations();
+      // Un solo rendering
       updateTimeHubPreview();
     },
     (error) => {
@@ -294,12 +338,11 @@ async function deleteTimeLocation(id) {
 function renderTimeLocations() {
   if (!timeHubList) return;
 
-  const localTimezone =
-    Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const now = new Date();
 
   const sortedLocations = [...timeLocations].sort((a, b) => {
-    const timeA = getMinutesInTimezone(a.timezone);
-    const timeB = getMinutesInTimezone(b.timezone);
+    const timeA = getMinutesInTimezone(a.timezone, now);
+    const timeB = getMinutesInTimezone(b.timezone, now);
     return timeA - timeB;
   });
 
@@ -323,11 +366,11 @@ function renderTimeLocations() {
 
   const localCountry = document.createElement("span");
   localCountry.className = "timeHub-country";
-  localCountry.textContent = localTimezone.replace(/_/g, " ");
+  localCountry.textContent = homeTimezone.replace(/_/g, " ");
 
   const localTime = document.createElement("span");
   localTime.className = "timeHub-time";
-  localTime.textContent = getLocalTime(localTimezone);
+  localTime.textContent = getLocalTime(homeTimezone, now);
 
   localInfo.append(localCity, localCountry);
   localItem.append(localInfo, localTime);
@@ -360,11 +403,11 @@ function renderTimeLocations() {
 
     const time = document.createElement("span");
     time.className = "timeHub-time";
-    time.textContent = getLocalTime(location.timezone);
+    time.textContent = getLocalTime(location.timezone, now);
 
     const day = document.createElement("span");
     day.className = "timeHub-day";
-    day.textContent = getDayDifference(location.timezone);
+    day.textContent = getDayDifference(location.timezone, now);
 
     const deleteButton = document.createElement("button");
     deleteButton.type = "button";
@@ -385,24 +428,20 @@ function renderTimeLocations() {
   });
 }
 
-function getLocalTime(timezone) {
+
+function getLocalTime(timezone, date = new Date()) {
 
   try {
-    return new Intl.DateTimeFormat("en-GB", {
-      timeZone: timezone,
-      hour: "2-digit",
-      minute: "2-digit",
-      hourCycle: "h23"
-    }).format(new Date());
+    return getTimeFormatter(timezone).format(date);
   } catch {
     return "--:--";
   }
 }
 
 
-function getMinutesInTimezone(timezone) {
+function getMinutesInTimezone(timezone, date = new Date()) {
 
-  const time = getLocalTime(timezone);
+  const time = getLocalTime(timezone, date);
 
   if (time === "--:--") return 0;
 
@@ -412,33 +451,24 @@ function getMinutesInTimezone(timezone) {
 }
 
 
-function getDayDifference(timezone) {
+function getDayDifference(timezone, date = new Date()) {
 
   try {
 
-    const localDate = new Intl.DateTimeFormat("en-CA", {
-      timeZone: timezone,
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit"
-    }).format(new Date());
-
-    const homeDate = new Intl.DateTimeFormat("en-CA", {
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit"
-    }).format(new Date());
+    const localDate = getDateFormatter(timezone).format(date);
+    const homeDate = getDateFormatter(homeTimezone).format(date);
 
     if (localDate === homeDate) return "";
 
-    const local = new Date(`${localDate}T12:00:00`);
-    const home = new Date(`${homeDate}T12:00:00`);
+    const local = new Date(`${localDate}T12:00:00Z`);
+    const home = new Date(`${homeDate}T12:00:00Z`);
 
     const difference = Math.round(
       (local - home) / 86400000
     );
 
     if (difference > 0) return `+${difference} DAY${difference > 1 ? "S" : ""}`;
+
     return `${difference} DAY${difference < -1 ? "S" : ""}`;
 
   } catch {
