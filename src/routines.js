@@ -635,6 +635,20 @@ export function initRoutines() {
     );
   }
 
+  if (routineCategoryPicker) {
+    routineCategoryPicker.addEventListener(
+      "wheel",
+      (e) => {
+        if (e.deltaY === 0 || e.shiftKey) return;
+        if (routineCategoryPicker.scrollWidth <= routineCategoryPicker.clientWidth) return;
+
+        e.preventDefault();
+        routineCategoryPicker.scrollLeft += e.deltaY;
+      },
+      { passive: false }
+    );
+  }
+
   setupWeekdayPicker();
 
   updateRoutineFrequencyUI();
