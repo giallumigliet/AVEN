@@ -2728,7 +2728,9 @@ body.light-mode .connect-calendar-button:hover {
   overflow-y: auto;
   min-height: 0;
   scrollbar-width: none;
+  overflow-anchor: none;
 }
+
 
 .timeHub-list::-webkit-scrollbar {
   display: none;
