@@ -3074,6 +3074,202 @@ body.light-mode select {
 
 
 
+/* TIME HUB - ASTRONOMY
+========================================= */
+
+.timeHub-astronomy {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--color-panel-border);
+}
+
+.timeHub-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.timeHub-section-label {
+  color: var(--secondary-text-color);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.2px;
+}
+
+.timeHub-location,
+.timeHub-count {
+  color: var(--secondary-text-color);
+  font-size: 11px;
+}
+
+.timeHub-sun-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.timeHub-sun-item {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 13px;
+  border-radius: 13px;
+  background: var(--color-panel);
+  border: 1px solid var(--color-panel-border);
+}
+
+.timeHub-info-label {
+  color: var(--secondary-text-color);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .8px;
+}
+
+.timeHub-info-value {
+  color: var(--text-color);
+  font-size: 23px;
+  font-weight: 500;
+  letter-spacing: -.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.timeHub-moon {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 13px;
+  border-radius: 13px;
+  background: var(--color-panel);
+  border: 1px solid var(--color-panel-border);
+}
+
+.timeHub-moon-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  font-size: 27px;
+  flex-shrink: 0;
+}
+
+.timeHub-moon-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.timeHub-moon-phase {
+  color: var(--text-color);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.timeHub-moon-illumination {
+  color: var(--secondary-text-color);
+  font-size: 11px;
+}
+
+
+/* TIME HUB - WORLD CLOCKS
+========================================= */
+
+.timeHub-world-clocks {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-top: 18px;
+}
+
+.timeHub-list {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.timeHub-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--color-panel-border);
+  min-width: 0;
+}
+
+.timeHub-item:last-child {
+  border-bottom: none;
+}
+
+.timeHub-item-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.timeHub-city {
+  color: var(--text-color);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.timeHub-country {
+  color: var(--secondary-text-color);
+  font-size: 11px;
+}
+
+.timeHub-day {
+  color: var(--main-color);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: .5px;
+}
+
+.timeHub-time {
+  color: var(--text-color);
+  font-size: 20px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.timeHub-delete {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 27px;
+  height: 27px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--secondary-text-color);
+  font-size: 19px;
+  cursor: pointer;
+  transition: background var(--transition-fast),
+              color var(--transition-fast);
+}
+
+.timeHub-delete:hover {
+  background: var(--color-panel-border);
+  color: var(--text-color);
+}
+
+.timeHub-empty {
+  padding: 22px 10px;
+  color: var(--secondary-text-color);
+  font-size: 12px;
+  text-align: center;
+  line-height: 1.5;
+}
+
+
+
 
 
 /* =========================================================
