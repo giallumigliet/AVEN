@@ -25,13 +25,19 @@ export function getWeatherIcon(code) {
 // RECUPERA METEO
 // ================================
 
+
 export async function getWeather() {
 
-    // Posizione
+    // POSIZIONE
     const position = await new Promise((resolve, reject) => {
         navigator.geolocation.getCurrentPosition(
             resolve,
-            reject
+            reject,
+            {
+                enableHighAccuracy: false,
+                timeout: 10000,
+                maximumAge: 600000
+            }
         );
     });
 
@@ -39,46 +45,68 @@ export async function getWeather() {
     const lon = position.coords.longitude;
 
 
-    // API meteo
+    // URL METEO
     const url =
         `${API_URL}?latitude=${lat}` +
         `&longitude=${lon}` +
         `&hourly=temperature_2m,weather_code,precipitation_probability` +
         `&daily=temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max,sunrise,sunset` +
         `&forecast_days=7` +
+        `&forecast_hours=24` +
         `&timezone=auto`;
 
-    const response = await fetch(url);
 
-    if (!response.ok) {
-        throw new Error("Errore nel recupero del meteo");
-    }
+    // RICHIESTE IN PARALLELO
+    const weatherPromise = fetch(url).then(response => {
 
-    const data = await response.json();
+        if (!response.ok) {
+            throw new Error("Errore nel recupero del meteo");
+        }
 
-    // Nome località
-    const geoResponse = await fetch(
+        return response.json();
+    });
+
+    const locationPromise = fetch(
         `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json&accept-language=it`
-    );
+    ).then(async response => {
 
-    const geoData = await geoResponse.json();
-    
-    data.location = geoData.address.city ||
-        geoData.address.town ||
-        geoData.address.village ||
-        geoData.address.municipality ||
+        if (!response.ok) {
+            throw new Error("Errore nel recupero della località");
+        }
+
+        return response.json();
+    });
+
+
+    // ATTENDI ENTRAMBE LE RISPOSTE
+    const [data, geoData] = await Promise.all([
+        weatherPromise,
+        locationPromise
+    ]);
+
+
+    // NOME LOCALITÀ
+    const address = geoData.address || {};
+
+    data.location =
+        address.city ||
+        address.town ||
+        address.village ||
+        address.municipality ||
         "";
+
     
-    // Informazioni aggiuntive per le news
+    // INFORMAZIONI PER LE NEWS
     data.newsLocation = {
         city: data.location,
-        region: geoData.address.state || geoData.address.county || "",
-        country: geoData.address.country || "",
-        countryCode: geoData.address.country_code || ""
+        region: address.state || address.county || "",
+        country: address.country || "",
+        countryCode: address.country_code || ""
     };
 
     return data;
 }
+
 
 
 // ================================
@@ -90,51 +118,30 @@ export function getHourlyPreview(data) {
 
     const offsets = [1, 2, 3, 5, 7, 9, 12, 14];
 
-    const currentTime = new Date();
-
-    const currentHour = currentTime.getHours();
-
+    const now = new Date();
 
     return offsets.map(offset => {
 
-        const targetHour = currentHour + offset;
+        const targetTime = new Date(
+            now.getTime() + offset * 60 * 60 * 1000
+        );
 
-        const index = data.hourly.time.findIndex(time => {
+        const target = targetTime.toISOString().slice(0, 13);
 
-            const hour = Number(
-                time.split("T")[1].split(":")[0]
-            );
+        const index = data.hourly.time.findIndex(time =>
+            time.slice(0, 13) === target
+        );
 
-            return (
-                hour === targetHour % 24
-            );
-        });
-
-
-        if (index === -1) {
-            return null;
-        }
-
+        if (index === -1) return null;
 
         const code = data.hourly.weather_code[index];
 
         return {
-
-            hour: data.hourly.time[index]
-                .split("T")[1]
-                .slice(0, 5),
-
-            temperature:
-                Math.round(
-                    data.hourly.temperature_2m[index]
-                ),
-
+            hour: data.hourly.time[index].split("T")[1].slice(0, 5),
+            temperature: Math.round(data.hourly.temperature_2m[index]),
             weatherCode: code,
-
             probability: data.hourly.precipitation_probability[index],
-
             icon: getWeatherIcon(code)
-
         };
 
     }).filter(Boolean);
