@@ -589,7 +589,7 @@ body.light-mode .auth-gate {
 
 #news-global,
 #news-national,
-#news-local {
+#news- {
     display: flex;
     flex-direction: column;
     gap: 0;
@@ -3227,7 +3227,7 @@ body.light-mode select {
 
 .timeHub-item-local .timeHub-time {
   font-size: 25px;
-  font-weight: 600;
+  font-weight: 650;
 }
 
 .timeHub-item-local .timeHub-city {
