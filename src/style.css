@@ -3224,6 +3224,11 @@ body.light-mode select {
   margin-bottom: 6px;
 }
 
+.timeHub-item-local .timeHub-time {
+  font-size: 25px;
+  font-weight: 600;
+}
+
 .timeHub-item-local .timeHub-city {
   color: var(--color-accent);
 }
