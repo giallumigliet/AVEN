@@ -14,7 +14,7 @@ import {
 
 
 // ELEMENTS =========================================================
-const timeHubSidebar = document.getElementById("timeHub-sidebar");
+const timeHubSidebar = document.getElementById("time-sidebar");
 
 const timeHubPanel = document.getElementById("timeHub-panel");
 const closeTimeHubPanelButton = document.getElementById("close-timeHub-panel");
