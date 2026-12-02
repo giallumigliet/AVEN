@@ -1420,5 +1420,22 @@ export function initTodos() {
     );
   }
 
+
+  if (todoCategoryPicker) {
+    todoCategoryPicker.addEventListener(
+      "wheel",
+      (e) => {
+        if (e.deltaY === 0 || e.shiftKey) return;
+        if (todoCategoryPicker.scrollWidth <= todoCategoryPicker.clientWidth) return;
+
+        e.preventDefault();
+        todoCategoryPicker.scrollLeft += e.deltaY;
+      },
+      { passive: false }
+    );
+  }
+
+  
+
   renderTodoCategoryPicker();
 }
