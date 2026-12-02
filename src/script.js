@@ -793,62 +793,72 @@ initTodos();
 
 
 
-// WEATHER =========================================================
+// WEATHER / NEWS / TIME HUB =========================================================
 const weatherButton = document.getElementById("weather-button");
 const weatherHourly = document.getElementById("weather-hourly");
 const weatherDaily = document.getElementById("weather-daily");
-const weatherWarning = document.querySelector(".weather-warning");
-
-
 
 const hourlyTab = document.getElementById("weather-hourly-tab");
 const dailyTab = document.getElementById("weather-daily-tab");
 const weatherLocation = document.getElementById("weather-location");
 
-const weatherData = await getWeather();
-const currentWeather = getCurrentWeather(weatherData);
-const hours = getHourlyPreview(weatherData);
-const days = getNextDays(weatherData);
-
-weatherLocation.innerHTML = weatherData.location
-
-weatherButton.innerHTML = `
-    <span class="weather-icon">${currentWeather.icon}</span>
-    <span class="temperature">${currentWeather.temperature}°</span>
-    <span class="weather-warning">${hasPrecipitationToday(weatherData) ? "⚠" : ""}</span>
-`;
+let weatherData = null;
 
 
-weatherHourly.innerHTML = hours.map(hour => `
+// CARICAMENTO METEO IN BACKGROUND 
+async function loadWeatherData() {
+  try {
+    weatherData = await getWeather();
 
-    <div class="weather-hour">
-        <span class="weather-hour-time"> ${hour.hour} </span>
-        <span class="weather-hour-icon"> ${hour.icon} </span>
-        <span class="weather-hour-temperature"> ${hour.temperature}° </span>
+    const currentWeather = getCurrentWeather(weatherData);
+    const hours = getHourlyPreview(weatherData);
+    const days = getNextDays(weatherData);
+
+    if (currentWeather) {
+      weatherLocation.innerHTML = weatherData.location;
+
+      weatherButton.innerHTML = `
+        <span class="weather-icon">${currentWeather.icon}</span>
+        <span class="temperature">${currentWeather.temperature}°</span>
+        <span class="weather-warning">${hasPrecipitationToday(weatherData) ? "⚠" : ""}</span>
+      `;
+    }
+
+    weatherHourly.innerHTML = hours.map(hour => `
+      <div class="weather-hour">
+        <span class="weather-hour-time">${hour.hour}</span>
+        <span class="weather-hour-icon">${hour.icon}</span>
+        <span class="weather-hour-temperature">${hour.temperature}°</span>
         ${hour.probability >= 30
-            ? `<span class="weather-hour-probability">${hour.probability}%</span>`
-            : ""
+          ? `<span class="weather-hour-probability">${hour.probability}%</span>`
+          : ""
         }
-    </div>
-`).join("");
+      </div>
+    `).join("");
 
-
-weatherDaily.innerHTML = days.map(day => `
-    <div class="weather-day">
-        <span class="weather-day-name"> ${day.day} </span>
-        <span class="weather-day-icon"> ${day.icon} </span>
-        <span class="weather-day-temperature"> ${day.min}° / ${day.max}° </span>
+    weatherDaily.innerHTML = days.map(day => `
+      <div class="weather-day">
+        <span class="weather-day-name">${day.day}</span>
+        <span class="weather-day-icon">${day.icon}</span>
+        <span class="weather-day-temperature">${day.min}° / ${day.max}°</span>
         ${day.probability >= 30
-            ? `<span class="weather-day-probability">${day.probability}%</span>`
-            : ""
+          ? `<span class="weather-day-probability">${day.probability}%</span>`
+          : ""
         }
-    </div>
-`).join("");
+      </div>
+    `).join("");
+
+    // Aggiorna posizione delle news e dati astronomici
+    setNewsLocation(weatherData.newsLocation);
+    updateTimeHubWeather(weatherData);
+
+  } catch (error) {
+    console.error("Errore caricamento meteo:", error);
+  }
+}
 
 
-
-
-
+// EVENTI METEO 
 
 hourlyTab.addEventListener("click", () => {
   weatherHourly.style.display = "flex";
@@ -864,9 +874,6 @@ dailyTab.addEventListener("click", () => {
   hourlyTab.classList.remove("active");
 });
 
-
-
-
 weatherButton.addEventListener("click", (event) => {
   event.stopPropagation();
 
@@ -875,11 +882,11 @@ weatherButton.addEventListener("click", (event) => {
   } else {
     openWeatherPanel();
   }
+
   closeAccountMenu();
   closeNewsPanel();
   closeSidebar();
 });
-
 
 function openWeatherPanel() {
   weatherPanel.classList.add("open");
@@ -888,14 +895,12 @@ function openWeatherPanel() {
   updateMainViewTabsVisibility();
 }
 
-
 function closeWeatherPanel() {
   weatherPanel.classList.remove("open");
   weatherButton.classList.remove("active");
   weatherButton.setAttribute("aria-expanded", "false");
   updateMainViewTabsVisibility();
 }
-
 
 document.addEventListener("click", (event) => {
   if (!event.target.closest(".weather")) {
@@ -904,38 +909,40 @@ document.addEventListener("click", (event) => {
 });
 
 
-
-// NEWS ========================================================================
-setNewsLocation(weatherData.newsLocation);
+// NEWS 
 
 const newsButton = document.getElementById("news-button");
 const newsPanel = document.getElementById("news-panel");
 const newsGlobal = document.getElementById("news-global");
 const newsNational = document.getElementById("news-national");
 const newsLocal = document.getElementById("news-local");
+
 newsGlobal.style.display = "none";
 newsLocal.style.display = "none";
-
 
 const newsGlobalTab = document.getElementById("news-global-tab");
 const newsNationalTab = document.getElementById("news-national-tab");
 const newsLocalTab = document.getElementById("news-local-tab");
 
 
-newsButton.addEventListener("click", (event) => {
+newsButton.addEventListener("click", async (event) => {
   event.stopPropagation();
 
   if (newsPanel.classList.contains("open")) {
     closeNewsPanel();
   } else {
+    // Aspetta il meteo solo se l'utente apre le news prima
+    // che sia stata recuperata la posizione.
+    await weatherPromise;
+
     loadAllNews();
     openNewsPanel();
   }
+
   closeAccountMenu();
   closeWeatherPanel();
   closeSidebar();
 });
-
 
 
 newsGlobalTab.addEventListener("click", () => {
@@ -973,14 +980,12 @@ function openNewsPanel() {
   updateMainViewTabsVisibility();
 }
 
-
 function closeNewsPanel() {
   newsPanel.classList.remove("open");
   newsButton.classList.remove("active");
   newsButton.setAttribute("aria-expanded", "false");
   updateMainViewTabsVisibility();
 }
-
 
 document.addEventListener("click", (event) => {
   if (!event.target.closest(".news-panel")) {
@@ -989,9 +994,8 @@ document.addEventListener("click", (event) => {
 });
 
 
-// TIME HUB =========================================================
-updateTimeHubWeather(weatherData);
-
+// AVVIO CARICAMENTO METEO / NEWS / TIME HUB =========================================
+const weatherPromise = loadWeatherData();
 
 
 
