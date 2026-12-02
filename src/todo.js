@@ -1405,5 +1405,20 @@ export function initTodos() {
     todoText.style.height = `${todoText.scrollHeight}px`;
   });
 
+
+  if (todoCategoryFilter) {
+    todoCategoryFilter.addEventListener(
+      "wheel",
+      (e) => {
+        if (e.deltaY === 0 || e.shiftKey) return;
+        if (todoCategoryFilter.scrollWidth <= todoCategoryFilter.clientWidth) return;
+
+        e.preventDefault();
+        todoCategoryFilter.scrollLeft += e.deltaY;
+      },
+      { passive: false }
+    );
+  }
+
   renderTodoCategoryPicker();
 }
