@@ -621,6 +621,20 @@ export function initRoutines() {
 
   routineForm.addEventListener("submit", handleRoutineSubmit);
 
+  if (routineCategoryFilter) {
+    routineCategoryFilter.addEventListener(
+      "wheel",
+      (e) => {
+        if (e.deltaY === 0 || e.shiftKey) return;
+        if (routineCategoryFilter.scrollWidth <= routineCategoryFilter.clientWidth) return;
+
+        e.preventDefault();
+        routineCategoryFilter.scrollLeft += e.deltaY;
+      },
+      { passive: false }
+    );
+  }
+
   setupWeekdayPicker();
 
   updateRoutineFrequencyUI();
