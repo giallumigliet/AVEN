@@ -2723,6 +2723,7 @@ body.light-mode .connect-calendar-button:hover {
 .timeHub-list {
   display: flex;
   flex-direction: column;
+  width: 100%;
   gap: 8px;
   overflow-y: auto;
   min-height: 0;
@@ -3185,11 +3186,7 @@ body.light-mode select {
   padding-top: 18px;
 }
 
-.timeHub-list {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-}
+
 
 .timeHub-item {
   display: flex;
