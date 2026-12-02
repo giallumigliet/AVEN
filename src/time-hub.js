@@ -19,9 +19,7 @@ const timeHubSidebar = document.getElementById("time-sidebar");
 const timeHubPanel = document.getElementById("timeHub-panel");
 const closeTimeHubPanelButton = document.getElementById("close-timeHub-panel");
 const timeHubPanelBackdrop = document.getElementById("timeHub-panel-backdrop");
-
 const timeHubList = document.getElementById("timeHub-list");
-const deleteTimeButton = document.getElementById("delete-time");
 
 
 // INITIALIZATION =========================================================
@@ -42,7 +40,6 @@ export function initTimeHub() {
   timeHubSidebar.addEventListener("click", openTimeHubPanel);
   closeTimeHubPanelButton.addEventListener("click", closeTimeHubPanel);
   timeHubPanelBackdrop.addEventListener("click", closeTimeHubPanel);
-  deleteTimeHubButton.addEventListener("click", deleteTime);
 
   updateTimeHubPreview();
 }
