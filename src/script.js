@@ -805,6 +805,22 @@ const weatherLocation = document.getElementById("weather-location");
 let weatherData = null;
 
 
+// RENDER PREVISIONI ORARIE
+function renderHourlyWeather(hours) {
+  weatherHourly.innerHTML = hours.map(hour => `
+    <div class="weather-hour">
+      <span class="weather-hour-time">${hour.hour}</span>
+      <span class="weather-hour-icon">${hour.icon}</span>
+      <span class="weather-hour-temperature">${hour.temperature}°</span>
+      ${hour.probability >= 30
+        ? `<span class="weather-hour-probability">${hour.probability}%</span>`
+        : ""
+      }
+    </div>
+  `).join("");
+}
+
+
 // CARICAMENTO METEO IN BACKGROUND 
 async function loadWeatherData() {
   try {
@@ -824,17 +840,7 @@ async function loadWeatherData() {
       `;
     }
 
-    weatherHourly.innerHTML = hours.map(hour => `
-      <div class="weather-hour">
-        <span class="weather-hour-time">${hour.hour}</span>
-        <span class="weather-hour-icon">${hour.icon}</span>
-        <span class="weather-hour-temperature">${hour.temperature}°</span>
-        ${hour.probability >= 30
-          ? `<span class="weather-hour-probability">${hour.probability}%</span>`
-          : ""
-        }
-      </div>
-    `).join("");
+    renderHourlyWeather(hours);
 
     weatherDaily.innerHTML = days.map(day => `
       <div class="weather-day">
@@ -997,7 +1003,34 @@ document.addEventListener("click", (event) => {
 // AVVIO CARICAMENTO METEO / NEWS / TIME HUB =========================================
 const weatherPromise = loadWeatherData();
 
+// AGGIORNAMENTO PREVISIONI AL CAMBIO DELL'ORA
 
+let lastWeatherHour = null;
+
+function getWeatherHourKey() {
+  if (!weatherData?.timezone) return null;
+
+  return new Intl.DateTimeFormat("sv-SE", {
+    timeZone: weatherData.timezone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    hourCycle: "h23"
+  }).format(new Date());
+}
+
+setInterval(() => {
+  if (!weatherData) return;
+  const currentHour = getWeatherHourKey();
+
+  if (currentHour !== lastWeatherHour) {
+    lastWeatherHour = currentHour;
+    const hours = getHourlyPreview(weatherData);
+
+    renderHourlyWeather(hours);
+  }
+}, 60000);
 
 
 // RESPONSIVE SIDEBAR =========================================================
