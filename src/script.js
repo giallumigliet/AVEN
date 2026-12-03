@@ -1003,34 +1003,10 @@ document.addEventListener("click", (event) => {
 // AVVIO CARICAMENTO METEO / NEWS / TIME HUB =========================================
 const weatherPromise = loadWeatherData();
 
-// AGGIORNAMENTO PREVISIONI AL CAMBIO DELL'ORA
-
-let lastWeatherHour = null;
-
-function getWeatherHourKey() {
-  if (!weatherData?.timezone) return null;
-
-  return new Intl.DateTimeFormat("sv-SE", {
-    timeZone: weatherData.timezone,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    hourCycle: "h23"
-  }).format(new Date());
-}
-
+// AGGIORNAMENTO METEO OGNI ORA
 setInterval(() => {
-  if (!weatherData) return;
-  const currentHour = getWeatherHourKey();
-
-  if (currentHour !== lastWeatherHour) {
-    lastWeatherHour = currentHour;
-    const hours = getHourlyPreview(weatherData);
-
-    renderHourlyWeather(hours);
-  }
-}, 60000);
+  loadWeatherData();
+}, 60 * 60 * 1000);
 
 
 // RESPONSIVE SIDEBAR =========================================================
