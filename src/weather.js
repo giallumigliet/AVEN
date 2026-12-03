@@ -114,11 +114,24 @@ export async function getWeather() {
 // +1 +2 +3 +5 +8... ORE
 // ================================
 
+
 export function getHourlyPreview(data) {
 
     const offsets = [1, 2, 3, 5, 7, 9, 12, 14];
 
     const now = new Date();
+
+    // Usa il fuso orario restituito da Open-Meteo
+    const timezone = data.timezone;
+
+    const formatter = new Intl.DateTimeFormat("en-CA", {
+        timeZone: timezone,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        hourCycle: "h23"
+    });
 
     return offsets.map(offset => {
 
@@ -126,10 +139,18 @@ export function getHourlyPreview(data) {
             now.getTime() + offset * 60 * 60 * 1000
         );
 
-        const target = targetTime.toISOString().slice(0, 13);
+        const parts = formatter.formatToParts(targetTime);
+
+        const values = {};
+        parts.forEach(part => {
+            values[part.type] = part.value;
+        });
+
+        const target =
+            `${values.year}-${values.month}-${values.day}T${values.hour}`;
 
         const index = data.hourly.time.findIndex(time =>
-            time.slice(0, 13) === target
+            time.startsWith(target)
         );
 
         if (index === -1) return null;
