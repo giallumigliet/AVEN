@@ -37,6 +37,7 @@ const trackerPreview = document.getElementById("tracker-preview");
 
 const nameInput = document.getElementById("tracker-name");
 const colorInput = document.getElementById("tracker-color");
+const deleteTrackerButton = document.getElementById("delete-tracker");
 
 // ======================================================
 // STATO
@@ -49,7 +50,7 @@ let selectedDates = {};
 let showingStats = false;
 let isLoading = false;
 let editingTrackerId = null;
-let deleteTrackerButton = null;
+
 
 const COLORS = [
   "#64d8ff",
@@ -148,19 +149,8 @@ export function initTracker() {
 
   trackerForm.addEventListener("submit", createTracker);
 
-  const actions = trackerForm.querySelector(".tracker-actions");
-  
-  if (actions) {
-    deleteTrackerButton = document.createElement("button");
-    deleteTrackerButton.type = "button";
-    deleteTrackerButton.className = "tracker-delete-button";
-    deleteTrackerButton.textContent = "Delete tracker";
-    deleteTrackerButton.hidden = true;
-  
-    deleteTrackerButton.addEventListener("click", deleteTracker);
-  
-    actions.prepend(deleteTrackerButton);
-  }
+  // DELETE TRACKER
+  deleteTrackerButton?.addEventListener("click", deleteTracker);
 
   nameInput?.addEventListener("input", () => {
     if (trackerPreview) {
@@ -172,6 +162,8 @@ export function initTracker() {
   trackerList.addEventListener("change", handleDateChange);
   trackerList.addEventListener("click", handleTrackerClick);
 }
+
+
 
 // ======================================================
 // APERTURA / CHIUSURA PANNELLO
@@ -262,6 +254,12 @@ function closeTrackerModal() {
   modal?.classList.remove("open");
   modal?.setAttribute("aria-hidden", "true");
   modalBackdrop?.classList.remove("open");
+
+  editingTrackerId = null;
+
+  if (deleteTrackerButton) {
+    deleteTrackerButton.hidden = true;
+  }
 }
 
 // ======================================================
