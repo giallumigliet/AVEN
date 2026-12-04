@@ -17,18 +17,3 @@ const app = initializeApp(firebaseConfig, "aven");
 export const auth = getAuth(app);
 export const db = getFirestore(app);
 
-
-
-//CHECK CALENDAR DB
-const firebaseConfigCheckCalendar = {
-  apiKey: "AIzaSyAOkre2FhmRFlSBPYznZUVAJxLQh-QeExc",
-  authDomain: "check-calendar-giallumigliet.firebaseapp.com",
-  projectId: "check-calendar-giallumigliet",
-  storageBucket: "check-calendar-giallumigliet.firebasestorage.app",
-  messagingSenderId: "741223614800",
-  appId: "1:741223614800:web:398b2d41beb8d10cb5c455"
-};
-
-const appCheckCalendar = initializeApp(firebaseConfigCheckCalendar, "checkCalendar");
-export const authCheckCalendar = getAuth(appCheckCalendar);
-export const dbCheckCalendar = getFirestore(appCheckCalendar);
