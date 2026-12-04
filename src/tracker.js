@@ -7,7 +7,8 @@ import {
   getDocs,
   setDoc,
   deleteDoc,
-  addDoc,
+  addDoc,  
+  updateDoc,
   serverTimestamp,
   query,
   where
@@ -47,6 +48,8 @@ let occurrences = {};
 let selectedDates = {};
 let showingStats = false;
 let isLoading = false;
+let editingTrackerId = null;
+let deleteTrackerButton = null;
 
 const COLORS = [
   "#64d8ff",
@@ -145,6 +148,20 @@ export function initTracker() {
 
   trackerForm.addEventListener("submit", createTracker);
 
+  const actions = trackerForm.querySelector(".tracker-actions");
+  
+  if (actions) {
+    deleteTrackerButton = document.createElement("button");
+    deleteTrackerButton.type = "button";
+    deleteTrackerButton.className = "tracker-delete-button";
+    deleteTrackerButton.textContent = "Delete tracker";
+    deleteTrackerButton.hidden = true;
+  
+    deleteTrackerButton.addEventListener("click", deleteTracker);
+  
+    actions.prepend(deleteTrackerButton);
+  }
+
   nameInput?.addEventListener("input", () => {
     if (trackerPreview) {
       trackerPreview.textContent =
@@ -183,14 +200,21 @@ function closeTrackerPanel() {
 export function openTrackerModal() {
   if (!modal || !trackerForm) return;
 
+  editingTrackerId = null;
   trackerForm.reset();
 
-  if (colorInput) {
-    colorInput.value = COLORS[0];
-  }
+  if (colorInput) colorInput.value = COLORS[0];
 
   if (trackerPreview) {
     trackerPreview.textContent = "Enter a tracker";
+  }
+
+  const submitButton = trackerForm.querySelector('[type="submit"]');
+
+  if (submitButton) submitButton.textContent = "Create tracker";
+
+  if (deleteTrackerButton) {
+    deleteTrackerButton.hidden = true;
   }
 
   modal.classList.add("open");
@@ -199,6 +223,40 @@ export function openTrackerModal() {
 
   nameInput?.focus();
 }
+
+
+
+function openEditTrackerModal(trackerId) {
+  const tracker = trackers.find((item) => item.id === trackerId);
+
+  if (!tracker) return;
+
+  editingTrackerId = trackerId;
+
+  nameInput.value = tracker.name || "";
+  colorInput.value = tracker.color || COLORS[0];
+
+  if (trackerPreview) {
+    trackerPreview.textContent = tracker.name || "Enter a tracker";
+  }
+
+  const submitButton = trackerForm.querySelector('[type="submit"]');
+
+  if (submitButton) submitButton.textContent = "Save changes";
+
+  if (deleteTrackerButton) {
+    deleteTrackerButton.hidden = false;
+  }
+
+  modal.classList.add("open");
+  modal.setAttribute("aria-hidden", "false");
+  modalBackdrop?.classList.add("open");
+
+  nameInput.focus();
+}
+
+
+
 
 function closeTrackerModal() {
   modal?.classList.remove("open");
@@ -462,6 +520,7 @@ function handleDateChange(event) {
 }
 
 async function handleTrackerClick(event) {
+  // Click sul calendario: seleziona la data
   const dayButton = event.target.closest("[data-calendar-date]");
 
   if (dayButton) {
@@ -473,10 +532,24 @@ async function handleTrackerClick(event) {
     return;
   }
 
+  // Click sulla spunta: completa o rimuove
   const checkButton = event.target.closest("[data-check-tracker]");
 
   if (checkButton) {
     await toggleOccurrence(checkButton.dataset.checkTracker);
+    return;
+  }
+
+  // Non aprire il modal cliccando sui controlli o sul calendario
+  if (event.target.closest(".tracker-card-controls, .tracker-calendar")) {
+    return;
+  }
+
+  // Click sul resto della card: modifica
+  const card = event.target.closest(".tracker-card");
+
+  if (card) {
+    openEditTrackerModal(card.dataset.trackerId);
   }
 }
 
@@ -538,22 +611,93 @@ async function createTracker(event) {
   if (submitButton) submitButton.disabled = true;
 
   try {
-    await addDoc(trackersCollection(), {
-      name,
-      color,
-      createdAt: serverTimestamp()
-    });
+    if (editingTrackerId) {
+      const trackerRef = doc(
+        db,
+        "users",
+        currentUser.uid,
+        "trackers",
+        editingTrackerId
+      );
+
+      await updateDoc(trackerRef, {
+        name,
+        color
+      });
+
+    } else {
+      await addDoc(trackersCollection(), {
+        name,
+        color,
+        createdAt: serverTimestamp()
+      });
+    }
+
+    editingTrackerId = null;
+    closeTrackerModal();
+
+    await loadTrackers();
+
+  } catch (error) {
+    console.error("Errore salvataggio tracker:", error);
+    alert("Unable to save tracker.");
+  } finally {
+    if (submitButton) submitButton.disabled = false;
+  }
+}
+
+
+
+async function deleteTracker() {
+  if (!currentUser || !editingTrackerId) return;
+
+  const trackerId = editingTrackerId;
+
+  const confirmed = confirm(
+    "Are you sure you want to delete this tracker and all its entries?"
+  );
+
+  if (!confirmed) return;
+
+  deleteTrackerButton.disabled = true;
+
+  try {
+    // Recupera tutte le registrazioni associate
+    const entriesQuery = query(
+      trackerEntriesCollection(),
+      where("trackerId", "==", trackerId)
+    );
+
+    const snapshot = await getDocs(entriesQuery);
+
+    // Elimina le registrazioni
+    await Promise.all(
+      snapshot.docs.map((entry) => deleteDoc(entry.ref))
+    );
+
+    // Elimina il tracker
+    await deleteDoc(
+      doc(db, "users", currentUser.uid, "trackers", trackerId)
+    );
+
+    delete occurrences[trackerId];
+    delete selectedDates[trackerId];
+
+    editingTrackerId = null;
 
     closeTrackerModal();
     await loadTrackers();
 
   } catch (error) {
-    console.error("Errore creazione tracker:", error);
-    alert("Unable to create tracker.");
+    console.error("Errore eliminazione tracker:", error);
+    alert("Unable to delete tracker.");
   } finally {
-    if (submitButton) submitButton.disabled = false;
+    deleteTrackerButton.disabled = false;
   }
 }
+
+
+
 
 // ======================================================
 // STATS
