@@ -1410,9 +1410,8 @@ body.light-mode .connect-calendar-button:hover {
 
 .tracker-card-top {
   display: flex;
-  align-items: center;
+  align-items: start;
   justify-content: space-between;
-  margin-bottom: 13px;
 }
 
 .tracker-card-title {
