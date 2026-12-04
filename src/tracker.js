@@ -1,5 +1,5 @@
 // tracker.js
-import { auth, db } from "./firebase.js";
+import { authCheckCalendar, dbCheckCalendar } from "./firebase.js";
 
 import {
   collection,
