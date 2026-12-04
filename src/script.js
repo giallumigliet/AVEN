@@ -29,7 +29,7 @@ import { initTimeHub, updateTimeHubWeather } from "./time-hub.js"
 import { initBackpacks, openBackpackModal } from "./backpack.js";
 import { isHealthKitAvailable, requestHealthPermission, getTodayHealth } from "./health.js";
 import { initRecap, refreshCalendarEvents } from "./recap.js";
-import { initTracker } from "./tracker.js";
+import { initTracker, openTrackerModal } from "./tracker.js";
 import { setNewsLocation, loadAllNews, refreshNews, loadNewsSection} from "./news.js";
 import {
   getGoogleCalendarList,
