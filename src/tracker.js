@@ -332,28 +332,29 @@ function renderTrackerCard(tracker) {
           <span class="tracker-color-dot"></span>
           <h3>${escapeHTML(tracker.name || "Untitled tracker")}</h3>
         </div>
+
+        <div class="tracker-card-controls">
+          <input
+            class="tracker-date-input"
+            type="date"
+            value="${selectedDate}"
+            max="${today}"
+            data-date-tracker="${tracker.id}"
+            aria-label="Select date"
+          >
+
+          <button
+            type="button"
+            class="tracker-check-button ${completed ? "completed" : ""}"
+            data-check-tracker="${tracker.id}"
+            aria-label="${completed ? "Remove completion" : "Mark as completed"}"
+            title="${completed ? "Completed" : "Mark as completed"}"
+          >${completed ? "✓" : "✓"}</button>
+
+        </div>
       </div>
 
-      <div class="tracker-card-controls">
-
-        <input
-          class="tracker-date-input"
-          type="date"
-          value="${selectedDate}"
-          max="${today}"
-          data-date-tracker="${tracker.id}"
-          aria-label="Select date"
-        >
-
-        <button
-          type="button"
-          class="tracker-check-button ${completed ? "completed" : ""}"
-          data-check-tracker="${tracker.id}"
-          aria-label="${completed ? "Remove completion" : "Mark as completed"}"
-          title="${completed ? "Completed" : "Mark as completed"}"
-        >${completed ? "✓" : "∨"}</button>
-
-      </div>
+      
 
       <div class="tracker-calendar">
 
