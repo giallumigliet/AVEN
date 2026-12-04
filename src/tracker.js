@@ -183,6 +183,7 @@ function closeTrackerPanel() {
   panel.classList.remove("open");
   panel.setAttribute("aria-hidden", "true");
   sidebarButton.classList.remove("active");
+  showingStats = false;
 }
 
 // ======================================================
