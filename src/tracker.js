@@ -1,5 +1,5 @@
 // tracker.js
-import { authCheckCalendar, dbCheckCalendar } from "./firebase.js";
+import { auth, db } from "./firebase.js";
 
 import {
   collection,
@@ -88,12 +88,12 @@ function dateFromString(dateString) {
 // ======================================================
 
 function tasksCollection() {
-  return collection(dbCheckCalendar, "users", currentUser.uid, "tasks");
+  return collection(db, "users", currentUser.uid, "tasks");
 }
 
 function occurrencesCollection(taskId) {
   return collection(
-    dbCheckCalendar,
+    db,
     "users",
     currentUser.uid,
     "tasks",
@@ -104,7 +104,7 @@ function occurrencesCollection(taskId) {
 
 function occurrenceDocument(taskId, dateString) {
   return doc(
-    dbCheckCalendar,
+    db,
     "users",
     currentUser.uid,
     "tasks",
@@ -129,7 +129,7 @@ export function initTracker() {
     return;
   }
 
-  onAuthStateChanged(authCheckCalendar, (user) => {
+  onAuthStateChanged(auth, (user) => {
     currentUser = user;
 
     if (!user) {
