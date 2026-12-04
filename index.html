@@ -52,6 +52,11 @@
               <span class="nav-icon">↺</span>
               <span>Routines</span>
             </button>
+
+            <button id=tracker-sidebar class="nav-item" type="button">
+              <span class="nav-icon">∑</span>
+              <span>Trackers</span>
+            </button>
     
             <button id=backpacks-sidebar class="nav-item" type="button">
               <span class="nav-icon">✈︎</span>
@@ -71,11 +76,6 @@
             <button id=health-sidebar class="nav-item" type="button">
               <span class="nav-icon">♡</span>
               <span>Health</span>
-            </button>
-    
-            <button id=check-calendar-sidebar class="nav-item" type="button">
-              <span class="nav-icon">□</span>
-              <span>Check calendar</span>
             </button>
             
             <button id=home-sidebar class="nav-item" type="button">
@@ -989,35 +989,35 @@
 
 
       
-      <!-- CHECK CALENDAR MODAL ================================================ -->
-      <div class="checkCalendar-backdrop" id="checkCalendar-modal-backdrop"></div>
+      <!-- TRACKER MODAL ================================================ -->
+      <div class="tracker-backdrop" id="tracker-modal-backdrop"></div>
       
-      <div class="checkCalendar-modal" id="checkCalendar-modal" aria-hidden="true">
+      <div class="tracker-modal" id="tracker-modal" aria-hidden="true">
       
         <section
-          class="checkCalendar-modal-content"
+          class="tracker-modal-content"
           role="dialog"
           aria-modal="true"
         >
       
-          <div class="checkCalendar-modal-header">
+          <div class="tracker-modal-header">
             <div>
-              <span class="panel-label">NEW TASK</span>
-              <div class="daily-label" id="checkCalendar-preview"> Enter a task </div>
+              <span class="panel-label">NEW TRACKER</span>
+              <div class="daily-label" id="tracker-preview"> Enter a tracker </div>
             </div>
             
       
             <button
               type="button"
               class="icon-button"
-              id="close-checkCalendar-modal"
+              id="close-tracker-modal"
               aria-label="Close"
             >
               ×
             </button>
           </div>
       
-          <form id="checkCalendar-form">
+          <form id="tracker-form">
             
           </form>
       
@@ -1025,15 +1025,15 @@
       </div>
 
       
-      <!-- CHECK CALENDAR PANEL ================================================ -->
-      <div class="checkCalendar-panel" id="checkCalendar-panel" aria-hidden="true">
-        <div class="checkCalendar-panel-backdrop" id="checkCalendar-panel-backdrop"></div>
+      <!-- TRACKER PANEL ================================================ -->
+      <div class="tracker-panel" id="tracker-panel" aria-hidden="true">
+        <div class="tracker-panel-backdrop" id="tracker-panel-backdrop"></div>
       
-        <div class="checkCalendar-panel-content">
+        <div class="tracker-panel-content">
       
-          <div class="checkCalendar-panel-header">
+          <div class="tracker-panel-header">
             <div>
-              <span class="panel-label">CHECK CALENDAR</span>
+              <span class="panel-label">TRACKER</span>
             </div>
 
 
@@ -1041,22 +1041,22 @@
               <button
                 type="button"
                 class="panel-add-button"
-                id="panel-add-checkCalendar"
+                id="panel-add-tracker"
                 aria-label="Add task"
               >+</button>
             
               <button
                 type="button"
-                class="close-checkCalendar-panel"
-                id="close-checkCalendar-panel"
+                class="close-tracker-panel"
+                id="close-tracker-panel"
                 aria-label="Close"
               >×</button>
             </div>
           </div>
 
-          <div class="checkCalendar-calendars" id="checkCalendar-calendars"></div>
+          <div class="tracker-calendars" id="tracker-calendars"></div>
       
-          <div class="checkCalendar-list" id="checkCalendar-list"></div>
+          <div class="tracker-list" id="tracker-list"></div>
 
       
         </div>
