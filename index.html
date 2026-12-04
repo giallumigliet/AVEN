@@ -1017,9 +1017,40 @@
             </button>
           </div>
       
-          <form id="tracker-form">
-            
+          
+          <form id="tracker-form" class="tracker-form">
+          
+            <div class="tracker-field">
+              <label for="tracker-name">Tracker name</label>
+              <input
+                id="tracker-name"
+                class="routine-input"
+                type="text"
+                maxlength="60"
+                placeholder="Es. Reading, Running, Meditation..."
+                autocomplete="off"
+                required
+              >
+            </div>
+          
+            <div class="tracker-field">
+              <label for="tracker-color">Color</label>
+              <input
+                id="tracker-color"
+                type="color"
+                value="#64d8ff"
+                class="tracker-color-input"
+              >
+            </div>
+          
+            <div class="tracker-actions">
+              <button type="submit" class="primary-button">
+                Create tracker
+              </button>
+            </div>
+          
           </form>
+
       
         </section>
       </div>
