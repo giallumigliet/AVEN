@@ -1,4 +1,4 @@
-// tracker.js
+
 import { auth, db } from "./firebase.js";
 
 import {
@@ -8,7 +8,9 @@ import {
   setDoc,
   deleteDoc,
   addDoc,
-  serverTimestamp
+  serverTimestamp,
+  query,
+  where
 } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
 
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-auth.js";
@@ -31,6 +33,9 @@ const modalBackdrop = document.getElementById("tracker-modal-backdrop");
 const closeModalButton = document.getElementById("close-tracker-modal");
 const trackerForm = document.getElementById("tracker-form");
 const trackerPreview = document.getElementById("tracker-preview");
+
+const nameInput = document.getElementById("tracker-name");
+const colorInput = document.getElementById("tracker-color");
 
 // ======================================================
 // STATO
@@ -78,39 +83,25 @@ function formatDate(dateString) {
   });
 }
 
-function dateFromString(dateString) {
-  const [year, month, day] = dateString.split("-").map(Number);
-  return new Date(year, month - 1, day);
-}
-
 // ======================================================
 // FIRESTORE PATHS
 // ======================================================
 
-function tasksCollection() {
-  return collection(db, "users", currentUser.uid, "tasks");
+function trackersCollection() {
+  return collection(db, "users", currentUser.uid, "trackers");
 }
 
-function occurrencesCollection(taskId) {
-  return collection(
-    db,
-    "users",
-    currentUser.uid,
-    "tasks",
-    taskId,
-    "occurrences"
-  );
+function trackerEntriesCollection() {
+  return collection(db, "users", currentUser.uid, "trackerEntries");
 }
 
-function occurrenceDocument(taskId, dateString) {
+function trackerEntryDocument(trackerId, dateString) {
   return doc(
     db,
     "users",
     currentUser.uid,
-    "tasks",
-    taskId,
-    "occurrences",
-    dateString
+    "trackerEntries",
+    `${trackerId}_${dateString}`
   );
 }
 
@@ -119,12 +110,7 @@ function occurrenceDocument(taskId, dateString) {
 // ======================================================
 
 export function initTracker() {
-  if (
-    !panel ||
-    !trackerList ||
-    !sidebarButton ||
-    !trackerForm
-  ) {
+  if (!panel || !trackerList || !sidebarButton || !trackerForm) {
     console.error("Tracker: elementi HTML non trovati.");
     return;
   }
@@ -135,6 +121,7 @@ export function initTracker() {
     if (!user) {
       trackers = [];
       occurrences = {};
+      selectedDates = {};
       trackerList.innerHTML = "";
       return;
     }
@@ -146,24 +133,27 @@ export function initTracker() {
 
   sidebarButton.addEventListener("click", openTrackerPanel);
 
-  closePanelButton.addEventListener("click", closeTrackerPanel);
-  panelBackdrop.addEventListener("click", closeTrackerPanel);
+  closePanelButton?.addEventListener("click", closeTrackerPanel);
+  panelBackdrop?.addEventListener("click", closeTrackerPanel);
 
-  addTrackerButton.addEventListener("click", openTrackerModal);
+  addTrackerButton?.addEventListener("click", openTrackerModal);
 
-  statsButton.addEventListener("click", toggleStats);
+  statsButton?.addEventListener("click", toggleStats);
 
-  closeModalButton.addEventListener("click", closeTrackerModal);
-  modalBackdrop.addEventListener("click", closeTrackerModal);
+  closeModalButton?.addEventListener("click", closeTrackerModal);
+  modalBackdrop?.addEventListener("click", closeTrackerModal);
 
   trackerForm.addEventListener("submit", createTracker);
 
-  const nameInput = document.getElementById("tracker-name");
-
-  nameInput.addEventListener("input", () => {
-    trackerPreview.textContent =
-      nameInput.value.trim() || "Enter a tracker";
+  nameInput?.addEventListener("input", () => {
+    if (trackerPreview) {
+      trackerPreview.textContent =
+        nameInput.value.trim() || "Enter a tracker";
+    }
   });
+
+  trackerList.addEventListener("change", handleDateChange);
+  trackerList.addEventListener("click", handleTrackerClick);
 }
 
 // ======================================================
@@ -175,7 +165,6 @@ async function openTrackerPanel() {
 
   panel.classList.add("open");
   panel.setAttribute("aria-hidden", "false");
-
   sidebarButton.classList.add("active");
 
   await loadTrackers();
@@ -184,34 +173,41 @@ async function openTrackerPanel() {
 function closeTrackerPanel() {
   panel.classList.remove("open");
   panel.setAttribute("aria-hidden", "true");
-
   sidebarButton.classList.remove("active");
 }
 
+// ======================================================
+// MODAL
+// ======================================================
+
 export function openTrackerModal() {
+  if (!modal || !trackerForm) return;
+
   trackerForm.reset();
 
-  const defaultColor = COLORS[0];
-  const colorInput = document.getElementById("tracker-color");
+  if (colorInput) {
+    colorInput.value = COLORS[0];
+  }
 
-  colorInput.value = defaultColor;
-  trackerPreview.textContent = "Enter a tracker";
+  if (trackerPreview) {
+    trackerPreview.textContent = "Enter a tracker";
+  }
 
   modal.classList.add("open");
   modal.setAttribute("aria-hidden", "false");
-  modalBackdrop.classList.add("open");
+  modalBackdrop?.classList.add("open");
 
-  document.getElementById("tracker-name").focus();
+  nameInput?.focus();
 }
 
 function closeTrackerModal() {
-  modal.classList.remove("open");
-  modal.setAttribute("aria-hidden", "true");
-  modalBackdrop.classList.remove("open");
+  modal?.classList.remove("open");
+  modal?.setAttribute("aria-hidden", "true");
+  modalBackdrop?.classList.remove("open");
 }
 
 // ======================================================
-// CARICAMENTO TRACKER E OCCORRENZE
+// CARICAMENTO TRACKER E REGISTRAZIONI
 // ======================================================
 
 async function loadTrackers() {
@@ -226,9 +222,22 @@ async function loadTrackers() {
   `;
 
   try {
-    const snapshot = await getDocs(tasksCollection());
+    const year = new Date().getFullYear();
 
-    trackers = snapshot.docs.map((document) => ({
+    // Una lettura per tutti i tracker e una per tutte
+    // le registrazioni dell'anno corrente.
+    const entriesQuery = query(
+      trackerEntriesCollection(),
+      where("date", ">=", `${year}-01-01`),
+      where("date", "<=", `${year}-12-31`)
+    );
+
+    const [trackerSnapshot, entrySnapshot] = await Promise.all([
+      getDocs(trackersCollection()),
+      getDocs(entriesQuery)
+    ]);
+
+    trackers = trackerSnapshot.docs.map((document) => ({
       id: document.id,
       ...document.data()
     }));
@@ -237,25 +246,22 @@ async function loadTrackers() {
       (a.name || "").localeCompare(b.name || "")
     );
 
-    const occurrenceResults = await Promise.all(
-      trackers.map(async (tracker) => {
-        const snapshot = await getDocs(
-          occurrencesCollection(tracker.id)
-        );
-
-        return {
-          taskId: tracker.id,
-          dates: snapshot.docs
-            .filter((document) => Number(document.data().quantity) === 1)
-            .map((document) => document.id)
-        };
-      })
-    );
-
     occurrences = {};
 
-    occurrenceResults.forEach((result) => {
-      occurrences[result.taskId] = new Set(result.dates);
+    trackers.forEach((tracker) => {
+      occurrences[tracker.id] = new Set();
+    });
+
+    entrySnapshot.docs.forEach((document) => {
+      const entry = document.data();
+
+      if (
+        entry.trackerId &&
+        entry.date &&
+        occurrences[entry.trackerId]
+      ) {
+        occurrences[entry.trackerId].add(entry.date);
+      }
     });
 
     trackers.forEach((tracker) => {
@@ -322,12 +328,10 @@ function renderTrackerCard(tracker) {
     >
 
       <div class="tracker-card-top">
-
         <div class="tracker-card-title">
           <span class="tracker-color-dot"></span>
           <h3>${escapeHTML(tracker.name || "Untitled tracker")}</h3>
         </div>
-
       </div>
 
       <div class="tracker-card-controls">
@@ -364,7 +368,7 @@ function renderTrackerCard(tracker) {
       </div>
 
       <div class="tracker-card-footer">
-        <span>${days.size} completed days</span>
+        <span>${days.size} completed days this year</span>
         <span>${new Date().getFullYear()}</span>
       </div>
 
@@ -380,7 +384,6 @@ function getYearDates(year) {
   const firstDay = new Date(year, 0, 1);
   const lastDay = new Date(year, 11, 31);
 
-  // La griglia inizia dalla domenica della prima settimana.
   const start = new Date(firstDay);
   start.setDate(start.getDate() - start.getDay());
 
@@ -388,7 +391,6 @@ function getYearDates(year) {
   end.setDate(end.getDate() + (6 - end.getDay()));
 
   const dates = [];
-
   const cursor = new Date(start);
 
   while (cursor <= end) {
@@ -410,7 +412,7 @@ function renderMonthLabels() {
   }).join("");
 }
 
-function renderYearGrid(taskId, completedDates, color) {
+function renderYearGrid(trackerId, completedDates, color) {
   const year = new Date().getFullYear();
   const dates = getYearDates(year);
 
@@ -420,13 +422,6 @@ function renderYearGrid(taskId, completedDates, color) {
     const isCurrentYear = date.getFullYear() === year;
     const isFuture = dateString > today;
     const isCompleted = completedDates.has(dateString);
-
-    const week = Math.floor(
-      (date.getTime() - getYearDates(year)[0].getTime()) /
-      (7 * 24 * 60 * 60 * 1000)
-    );
-
-    const day = date.getDay();
 
     const style = isCompleted
       ? `background-color: ${color};`
@@ -438,7 +433,7 @@ function renderYearGrid(taskId, completedDates, color) {
         class="tracker-day ${isCompleted ? "completed" : ""} ${isFuture || !isCurrentYear ? "outside" : ""}"
         style="${style}"
         data-calendar-date="${dateString}"
-        data-calendar-tracker="${taskId}"
+        data-calendar-tracker="${trackerId}"
         title="${formatDate(dateString)}${isCompleted ? " · Completed" : ""}"
         ${isFuture || !isCurrentYear ? "disabled" : ""}
       ></button>
@@ -450,29 +445,29 @@ function renderYearGrid(taskId, completedDates, color) {
 // SELEZIONE DATA
 // ======================================================
 
-trackerList.addEventListener("change", (event) => {
+function handleDateChange(event) {
   const input = event.target.closest("[data-date-tracker]");
 
   if (!input) return;
 
-  const taskId = input.dataset.dateTracker;
+  const trackerId = input.dataset.dateTracker;
   const selectedDate = input.value;
 
   if (!selectedDate || selectedDate > today) return;
 
-  selectedDates[taskId] = selectedDate;
+  selectedDates[trackerId] = selectedDate;
 
   renderTrackers();
-});
+}
 
-trackerList.addEventListener("click", async (event) => {
+async function handleTrackerClick(event) {
   const dayButton = event.target.closest("[data-calendar-date]");
 
   if (dayButton) {
-    const taskId = dayButton.dataset.calendarTracker;
+    const trackerId = dayButton.dataset.calendarTracker;
     const dateString = dayButton.dataset.calendarDate;
 
-    selectedDates[taskId] = dateString;
+    selectedDates[trackerId] = dateString;
     renderTrackers();
     return;
   }
@@ -482,40 +477,43 @@ trackerList.addEventListener("click", async (event) => {
   if (checkButton) {
     await toggleOccurrence(checkButton.dataset.checkTracker);
   }
-});
+}
 
 // ======================================================
-// AGGIUNTA / RIMOZIONE OCCORRENZA
+// AGGIUNTA / RIMOZIONE REGISTRAZIONE
 // ======================================================
 
-async function toggleOccurrence(taskId) {
+async function toggleOccurrence(trackerId) {
   if (!currentUser) return;
 
-  const dateString = selectedDates[taskId] || today;
-  const dateDocument = occurrenceDocument(taskId, dateString);
+  const dateString = selectedDates[trackerId] || today;
+  const entryDocument = trackerEntryDocument(trackerId, dateString);
 
-  const completed = occurrences[taskId]?.has(dateString) || false;
+  const completed =
+    occurrences[trackerId]?.has(dateString) || false;
 
   try {
     if (completed) {
-      await deleteDoc(dateDocument);
-      occurrences[taskId].delete(dateString);
+      await deleteDoc(entryDocument);
+      occurrences[trackerId].delete(dateString);
     } else {
-      await setDoc(dateDocument, {
-        quantity: 1
+      await setDoc(entryDocument, {
+        trackerId,
+        date: dateString,
+        createdAt: serverTimestamp()
       });
 
-      if (!occurrences[taskId]) {
-        occurrences[taskId] = new Set();
+      if (!occurrences[trackerId]) {
+        occurrences[trackerId] = new Set();
       }
 
-      occurrences[taskId].add(dateString);
+      occurrences[trackerId].add(dateString);
     }
 
     renderTrackers();
 
   } catch (error) {
-    console.error("Errore aggiornamento occorrenza:", error);
+    console.error("Errore aggiornamento tracker:", error);
     alert("Unable to update tracker.");
   }
 }
@@ -527,10 +525,8 @@ async function toggleOccurrence(taskId) {
 async function createTracker(event) {
   event.preventDefault();
 
-  if (!currentUser) return;
+  if (!currentUser || !nameInput || !colorInput) return;
 
-  const nameInput = document.getElementById("tracker-name");
-  const colorInput = document.getElementById("tracker-color");
   const submitButton = trackerForm.querySelector('[type="submit"]');
 
   const name = nameInput.value.trim();
@@ -538,10 +534,10 @@ async function createTracker(event) {
 
   if (!name) return;
 
-  submitButton.disabled = true;
+  if (submitButton) submitButton.disabled = true;
 
   try {
-    await addDoc(tasksCollection(), {
+    await addDoc(trackersCollection(), {
       name,
       color,
       createdAt: serverTimestamp()
@@ -554,7 +550,7 @@ async function createTracker(event) {
     console.error("Errore creazione tracker:", error);
     alert("Unable to create tracker.");
   } finally {
-    submitButton.disabled = false;
+    if (submitButton) submitButton.disabled = false;
   }
 }
 
@@ -565,12 +561,15 @@ async function createTracker(event) {
 function toggleStats() {
   showingStats = !showingStats;
 
-  statsButton.classList.toggle("active", showingStats);
-  statsButton.textContent = showingStats ? "←" : "%";
-  statsButton.setAttribute(
-    "aria-label",
-    showingStats ? "Back to trackers" : "Show stats"
-  );
+  if (statsButton) {
+    statsButton.classList.toggle("active", showingStats);
+    statsButton.textContent = showingStats ? "←" : "%";
+
+    statsButton.setAttribute(
+      "aria-label",
+      showingStats ? "Back to trackers" : "Show stats"
+    );
+  }
 
   renderTrackers();
 }
@@ -584,18 +583,12 @@ function renderStats() {
     <div class="tracker-stats">
 
       <div class="tracker-stats-summary">
-        <span class="tracker-stats-label">TOTAL COMPLETIONS</span>
+        <span class="tracker-stats-label">TOTAL COMPLETIONS THIS YEAR</span>
         <strong>${total}</strong>
       </div>
 
       ${trackers.map((tracker) => {
         const days = occurrences[tracker.id] || new Set();
-        const count = days.size;
-
-        const year = new Date().getFullYear();
-        const yearCount = [...days].filter((date) =>
-          date.startsWith(String(year))
-        ).length;
 
         return `
           <div
@@ -606,10 +599,10 @@ function renderStats() {
 
             <div class="tracker-stat-info">
               <strong>${escapeHTML(tracker.name || "Untitled tracker")}</strong>
-              <small>${yearCount} completions this year</small>
+              <small>${days.size} completions this year</small>
             </div>
 
-            <strong>${count}</strong>
+            <strong>${days.size}</strong>
           </div>
         `;
       }).join("")}
