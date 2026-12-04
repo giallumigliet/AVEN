@@ -88,12 +88,12 @@ function dateFromString(dateString) {
 // ======================================================
 
 function tasksCollection() {
-  return collection(db, "users", currentUser.uid, "tasks");
+  return collection(dbCheckCalendar, "users", currentUser.uid, "tasks");
 }
 
 function occurrencesCollection(taskId) {
   return collection(
-    db,
+    dbCheckCalendar,
     "users",
     currentUser.uid,
     "tasks",
@@ -104,7 +104,7 @@ function occurrencesCollection(taskId) {
 
 function occurrenceDocument(taskId, dateString) {
   return doc(
-    db,
+    dbCheckCalendar,
     "users",
     currentUser.uid,
     "tasks",
@@ -129,7 +129,7 @@ export function initTracker() {
     return;
   }
 
-  onAuthStateChanged(auth, (user) => {
+  onAuthStateChanged(authCheckCalendar, (user) => {
     currentUser = user;
 
     if (!user) {
