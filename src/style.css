@@ -1245,7 +1245,7 @@ body.light-mode .connect-calendar-button:hover {
 
 .routine-modal,
 .todo-modal,
-.checkCalendar-modal {
+.tracker-modal {
   position: fixed;
   top: 50%;
   left: 50%;
@@ -1290,7 +1290,7 @@ body.light-mode .connect-calendar-button:hover {
 
 .routine-modal.open,
 .todo-modal.open,
-.checkCalendar-modal.open {
+.tracker-modal.open {
   opacity: 1;
   visibility: visible;
 
@@ -1315,7 +1315,7 @@ body.light-mode .connect-calendar-button:hover {
 
 
 .todo-modal-header,
-.checkCalendar-modal-header {
+.tracker-modal-header {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -1326,7 +1326,7 @@ body.light-mode .connect-calendar-button:hover {
 
 .routine-modal-header h2,
 .todo-modal-header h2,
-.checkCalendar-modal-header h2 {
+.tracker-modal-header h2 {
   margin-top: 3px;
 
   font-size: 19px;
@@ -1527,7 +1527,7 @@ body.light-mode .connect-calendar-button:hover {
 
 .todo-preview,
 .routine-preview
-.checkCalendar-preview {
+.tracker-preview {
   margin-top: 3px;
   margin-bottom: 16px;
 
@@ -1726,7 +1726,7 @@ body.light-mode .connect-calendar-button:hover {
 ========================================================= */
 
 .todos-panel,
-.checkCalendar-panel,
+.tracker-panel,
 .routines-panel,
 .birthdays-panel,
 .timeHub-panel,
@@ -1753,7 +1753,7 @@ body.light-mode .connect-calendar-button:hover {
 }
 
 .todos-panel.open,
-.checkCalendar-panel.open,
+.tracker-panel.open,
 .routines-panel.open,
 .birthdays-panel.open,
 .timeHub-panel.open,
@@ -1765,7 +1765,7 @@ body.light-mode .connect-calendar-button:hover {
 }
 
 .todos-panel-content,
-.checkCalendar-panel-content,
+.tracker-panel-content,
 .routines-panel-content,
 .birthdays-panel-content,
 .timeHub-panel-content,
@@ -1804,7 +1804,7 @@ body.light-mode .connect-calendar-button:hover {
 }
 
 .todos-panel.open .todos-panel-content,
-.checkCalendar-panel.open .checkCalendar-panel-content,
+.tracker-panel.open .tracker-panel-content,
 .routines-panel.open .routines-panel-content,
 .birthdays-panel.open .birthdays-panel-content,
 .timeHub-panel.open .timeHub-panel-content,
@@ -1821,7 +1821,7 @@ body.light-mode .connect-calendar-button:hover {
 ========================================================= */
 
 .todos-panel-header,
-.checkCalendar-panel-header,
+.tracker-panel-header,
 .routines-panel-header,
 .birthdays-panel-header,
 .timeHub-panel-header,
@@ -1836,7 +1836,7 @@ body.light-mode .connect-calendar-button:hover {
 
 .routines-panel-header h2,
 .todos-panel-header h2,
-.checkCalendar-panel-header h2,
+.tracker-panel-header h2,
 .birthdays-panel-header h2,
 .timeHub-panel-header h2,
 .backpacks-panel-header h2,
@@ -1847,7 +1847,7 @@ body.light-mode .connect-calendar-button:hover {
 
 .routines-panel-header p,
 .todos-panel-header p,
-.checkCalendar-panel-header p,
+.tracker-panel-header p,
 .birthdays-panel-header p,
 .timeHub-panel-header p,
 .backpacks-panel-header p {
@@ -1858,7 +1858,7 @@ body.light-mode .connect-calendar-button:hover {
 }
 
 .close-todos-panel,
-.close-checkCalendar-panel,
+.close-tracker-panel,
 .close-routines-panel,
 .close-birthdays-panel,
 .close-timeHub-panel,
@@ -2058,7 +2058,7 @@ body.light-mode .connect-calendar-button:hover {
 
 
 .todos-empty,
-.checkCalendar-empty,
+.tracker-empty,
 .routines-empty,
 .birthdays-empty,
 .timeHub-empty,
@@ -2079,7 +2079,7 @@ body.light-mode .connect-calendar-button:hover {
 
 
 .todos-empty small,
-.checkCalendar-empty small,
+.tracker-empty small,
 .routines-empty small,
 .birthdays-empty small,
 .timeHub-empty small,
@@ -3050,7 +3050,7 @@ body.light-mode select {
 }
 
 .todo-actions button,
-.checkCalendar-actions button,
+.tracker-actions button,
 .routine-actions button,
 .birthday-actions button,
 .backpack-actions button {
@@ -3686,7 +3686,7 @@ body.light-mode select {
 
 .health-panel-backdrop,
 .todos-panel-backdrop,
-.checkCalendar-panel-backdrop,
+.tracker-panel-backdrop,
 .routines-panel-backdrop, 
 .birthdays-panel-backdrop,
 .timeHub-panel-backdrop,
@@ -4690,7 +4690,7 @@ button:active {
 
 
   .todos-panel,
-  .checkCalendar-panel,
+  .tracker-panel,
   .routines-panel,
   .birthdays-panel,
   .backpacks-panel {
@@ -4698,7 +4698,7 @@ button:active {
   }
   
   .todos-panel-content,
-  .checkCalendar-panel-content,
+  .tracker-panel-content,
   .routines-panel-content,
   .birthdays-panel-content,
   .backpacks-panel-content {
