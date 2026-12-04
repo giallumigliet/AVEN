@@ -48,8 +48,6 @@ const sidebar = document.getElementById("sidebar");
 
 const weatherPanel = document.getElementById("weather-panel");
 
-const checkCalendarSidebar = document.getElementById("check-calendar-sidebar");
-
 const profileButton = document.getElementById("profile-button");
 const userPhoto = document.getElementById("user-photo");
 const accountMenu = document.getElementById("account-menu");
@@ -1036,10 +1034,6 @@ navItems.forEach((item) => {
 
 });
 
-
-checkCalendarSidebar.addEventListener("click", () => {
-  window.location.href = "https://giallumigliet.github.io/check_calendar/";
-});
 
 
 // SIDEBAR 
