@@ -26,7 +26,7 @@ const firebaseConfigCheckCalendar = {
   projectId: "check-calendar-giallumigliet",
   storageBucket: "check-calendar-giallumigliet.firebasestorage.app",
   messagingSenderId: "741223614800",
-  appId: "1:741223614800:web:41af2763f7c3c6ebb5c455"
+  appId: "1:741223614800:web:398b2d41beb8d10cb5c455"
 };
 
 const appCheckCalendar = initializeApp(firebaseConfigCheckCalendar);
