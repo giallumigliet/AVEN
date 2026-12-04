@@ -1335,6 +1335,399 @@ body.light-mode .connect-calendar-button:hover {
 }
 
 
+
+
+/* =========================================================
+   TRACKER
+========================================================= */
+
+.tracker-panel-content {
+  width: min(760px, calc(100vw - 32px));
+  max-width: 760px;
+}
+
+.tracker-panel-header {
+  flex-shrink: 0;
+  align-items: center;
+}
+
+.panel-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.panel-stats-button,
+.panel-add-button,
+.close-tracker-panel {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 11px;
+  background: var(--color-card);
+  color: var(--color-text);
+  border: 1px solid var(--color-card-border);
+  font-size: 19px;
+  cursor: pointer;
+  transition: background var(--transition-fast),
+              color var(--transition-fast),
+              border-color var(--transition-fast);
+}
+
+.panel-stats-button.active,
+.panel-stats-button:hover,
+.panel-add-button:hover {
+  background: var(--color-accent-soft);
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.tracker-list {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.tracker-list::-webkit-scrollbar {
+  display: none;
+}
+
+/* TRACKER CARD */
+
+.tracker-card {
+  flex-shrink: 0;
+  padding: 16px;
+  border: 1px solid var(--color-card-border);
+  border-radius: 18px;
+  background: var(--color-card);
+}
+
+.tracker-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 13px;
+}
+
+.tracker-card-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.tracker-card-title h3 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.tracker-color-dot {
+  width: 9px;
+  height: 9px;
+  flex: 0 0 9px;
+  border-radius: 50%;
+  background: var(--tracker-color);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--tracker-color), transparent 55%);
+}
+
+.tracker-card-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 17px;
+}
+
+.tracker-date-input {
+  min-width: 0;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  outline: none;
+  background: var(--color-surface);
+  color: var(--color-text);
+  color-scheme: dark;
+  font-size: 12px;
+}
+
+body.light-mode .tracker-date-input {
+  color-scheme: light;
+}
+
+.tracker-date-input:focus {
+  border-color: var(--color-accent);
+}
+
+.tracker-check-button {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-border);
+  border-radius: 11px;
+  background: var(--color-surface);
+  color: var(--color-muted);
+  font-size: 21px;
+  cursor: pointer;
+  transition: background var(--transition-fast),
+              border-color var(--transition-fast),
+              color var(--transition-fast);
+}
+
+.tracker-check-button.completed {
+  border-color: var(--tracker-color);
+  background: var(--tracker-color);
+  color: #090a0c;
+}
+
+/* CONTRIBUTIONS CALENDAR */
+
+.tracker-calendar {
+  width: 100%;
+  overflow: hidden;
+}
+
+.tracker-months {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  margin-bottom: 7px;
+  padding-left: 1px;
+}
+
+.tracker-months span {
+  color: var(--color-muted);
+  font-size: 9px;
+  white-space: nowrap;
+}
+
+.tracker-grid {
+  display: grid;
+  grid-template-rows: repeat(7, 9px);
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 3px;
+  width: 100%;
+}
+
+.tracker-day {
+  width: 100%;
+  min-width: 0;
+  height: 9px;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: var(--color-surface-hover);
+  cursor: pointer;
+  transition: opacity var(--transition-fast),
+              transform var(--transition-fast);
+}
+
+.tracker-day:not(:disabled):hover {
+  outline: 1px solid var(--color-text);
+  outline-offset: 1px;
+  transform: scale(1.15);
+}
+
+.tracker-day.completed {
+  background: var(--tracker-color);
+}
+
+.tracker-day.outside {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.tracker-card-footer {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 12px;
+  color: var(--color-muted);
+  font-size: 10px;
+}
+
+/* EMPTY STATE */
+
+.tracker-empty {
+  padding: 35px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  color: var(--color-muted);
+  text-align: center;
+  font-size: 13px;
+}
+
+.tracker-empty small {
+  font-size: 11px;
+}
+
+/* NEW TRACKER MODAL */
+
+.tracker-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  background: rgba(0, 0, 0, .45);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--transition-normal),
+              visibility var(--transition-normal);
+}
+
+.tracker-backdrop.open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.tracker-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.tracker-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.tracker-field label {
+  color: var(--color-muted);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.tracker-color-input {
+  width: 48px;
+  height: 38px;
+  padding: 3px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-card);
+  cursor: pointer;
+}
+
+.tracker-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 5px;
+}
+
+/* STATS */
+
+.tracker-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tracker-stats-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px;
+  border: 1px solid var(--color-card-border);
+  border-radius: 17px;
+  background: var(--color-card);
+}
+
+.tracker-stats-label {
+  color: var(--color-muted);
+  font-size: 10px;
+  letter-spacing: 1.2px;
+}
+
+.tracker-stats-summary strong {
+  font-size: 36px;
+  font-weight: 500;
+}
+
+.tracker-stat-row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 13px;
+  border: 1px solid var(--color-card-border);
+  border-radius: 14px;
+  background: var(--color-card);
+}
+
+.tracker-stat-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tracker-stat-info strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+}
+
+.tracker-stat-info small {
+  color: var(--color-muted);
+  font-size: 10px;
+}
+
+.tracker-stat-row > strong {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+  .tracker-panel-content {
+    width: calc(100vw - 24px);
+    max-width: none;
+    padding: 16px;
+  }
+
+  .tracker-card {
+    padding: 13px;
+  }
+
+  .tracker-grid {
+    grid-template-rows: repeat(7, 7px);
+    gap: 2px;
+  }
+
+  .tracker-day {
+    height: 7px;
+  }
+
+  .tracker-months span {
+    font-size: 8px;
+  }
+}
+
+
+
+
+
+
+
+
+
 /* =========================================================
    ROUTINE FORM
 ========================================================= */
