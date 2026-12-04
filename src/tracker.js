@@ -188,7 +188,7 @@ function closeTrackerPanel() {
   sidebarButton.classList.remove("active");
 }
 
-function openTrackerModal() {
+export function openTrackerModal() {
   trackerForm.reset();
 
   const defaultColor = COLORS[0];
