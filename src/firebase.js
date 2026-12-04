@@ -13,7 +13,7 @@ const firebaseConfig = {
   measurementId: "G-ESVSP4MLMN"
 };
 
-const app = initializeApp(firebaseConfig);
+const app = initializeApp(firebaseConfig, "aven");
 export const auth = getAuth(app);
 export const db = getFirestore(app);
 
@@ -29,6 +29,6 @@ const firebaseConfigCheckCalendar = {
   appId: "1:741223614800:web:398b2d41beb8d10cb5c455"
 };
 
-const appCheckCalendar = initializeApp(firebaseConfigCheckCalendar);
+const appCheckCalendar = initializeApp(firebaseConfigCheckCalendar, "checkCalendar");
 export const authCheckCalendar = getAuth(appCheckCalendar);
 export const dbCheckCalendar = getFirestore(appCheckCalendar);
