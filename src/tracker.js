@@ -476,70 +476,7 @@ function renderMonthLabels() {
   }).join("");
 }
 
-function renderStatsYearGrid(year) {
-  const dates = getYearDates(year);
-  const dailyCompletions = {};
 
-  trackers.forEach((tracker) => {
-    const days = occurrences[tracker.id] || new Set();
-    const color = tracker.color || COLORS[0];
-
-    days.forEach((dateString) => {
-      if (!dailyCompletions[dateString]) {
-        dailyCompletions[dateString] = [];
-      }
-
-      dailyCompletions[dateString].push({
-        name: tracker.name || "Untitled tracker",
-        color
-      });
-    });
-  });
-
-  return dates.map((date) => {
-    const dateString = getLocalDateString(date);
-
-    const isCurrentYear = date.getFullYear() === year;
-    const isFuture = dateString > today;
-
-    const completedTrackers = dailyCompletions[dateString] || [];
-
-    const colors = [
-      ...new Set(completedTrackers.map((item) => item.color))
-    ];
-
-    let background = "";
-
-    if (colors.length === 1) {
-      background = colors[0];
-    } else if (colors.length > 1) {
-      const stops = colors.map((color, index) => {
-        const position = (index / (colors.length - 1)) * 100;
-        return `${color} ${position}%`;
-      });
-
-      background = `linear-gradient(135deg, ${stops.join(", ")})`;
-    }
-
-    const style = background
-      ? `background: ${background};`
-      : "";
-
-    const tooltip = completedTrackers.length
-      ? `${formatDate(dateString)}\n${completedTrackers
-          .map((item) => item.name)
-          .join(", ")}`
-      : formatDate(dateString);
-
-    return `
-      <div
-        class="tracker-day ${completedTrackers.length ? "completed" : ""} ${isFuture || !isCurrentYear ? "outside" : ""}"
-        style="${style}"
-        title="${escapeHTML(tooltip)}"
-      ></div>
-    `;
-  }).join("");
-}
 
 // ======================================================
 // SELEZIONE DATA
@@ -765,11 +702,8 @@ function toggleStats() {
 // CALENDARIO STATISTICHE AGGREGATO
 // ======================================================
 
-function renderStatsYearGrid() {
-  const year = new Date().getFullYear();
+function renderStatsYearGrid(year) {
   const dates = getYearDates(year);
-
-  // Raggruppa i completamenti per giornata
   const dailyCompletions = {};
 
   trackers.forEach((tracker) => {
@@ -796,7 +730,6 @@ function renderStatsYearGrid() {
 
     const completedTrackers = dailyCompletions[dateString] || [];
 
-    // Evita di ripetere lo stesso colore
     const colors = [
       ...new Set(completedTrackers.map((item) => item.color))
     ];
@@ -810,7 +743,7 @@ function renderStatsYearGrid() {
         const position = (index / (colors.length - 1)) * 100;
         return `${color} ${position}%`;
       });
-    
+
       background = `linear-gradient(135deg, ${stops.join(", ")})`;
     }
 
@@ -833,8 +766,6 @@ function renderStatsYearGrid() {
     `;
   }).join("");
 }
-
-
 
 
 function getMonthlyOccurrences(tracker = null) {
