@@ -813,26 +813,30 @@ function renderStats() {
         <strong>${total}</strong>
       </div>
 
-      <div class="tracker-stats-calendar">
-
-        <div class="tracker-calendar">
-
-          <div class="tracker-months">
-            ${renderMonthLabels()}
+      <div class="tracker-card">
+        <div class="tracker-stats-calendar">
+  
+          <div class="tracker-calendar">
+  
+            <div class="tracker-months">
+              ${renderMonthLabels()}
+            </div>
+  
+            <div class="tracker-grid">
+              ${renderStatsYearGrid()}
+            </div>
+  
           </div>
-
-          <div class="tracker-grid">
-            ${renderStatsYearGrid()}
+  
+          <div class="tracker-stats-calendar-footer">
+            <span>All trackers</span>
+            <span>${new Date().getFullYear()}</span>
           </div>
-
+  
         </div>
-
-        <div class="tracker-stats-calendar-footer">
-          <span>All trackers</span>
-          <span>${new Date().getFullYear()}</span>
-        </div>
-
       </div>
+
+      
 
       <div class="tracker-stats-list">
 
