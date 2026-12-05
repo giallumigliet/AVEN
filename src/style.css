@@ -1699,16 +1699,121 @@ body.light-mode .tracker-date-input {
   letter-spacing: 1.2px;
 }
 
+
 .tracker-monthly-chart-wrapper {
   margin-top: 16px;
   min-width: 0;
+}
+
+.tracker-monthly-chart-scroll {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 8px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border) transparent;
+}
+
+.tracker-monthly-chart {
+  width: max-content;
+  min-width: 100%;
+  padding: 18px 4px 8px;
+}
+
+.tracker-chart-main {
+  display: flex;
+  gap: 10px;
+  height: 165px;
+}
+
+.tracker-chart-axis {
+  position: relative;
+  flex: 0 0 28px;
+  height: 100%;
+}
+
+.tracker-chart-axis-label {
+  position: absolute;
+  right: 0;
+  transform: translateY(-50%);
+  color: var(--color-muted);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tracker-chart-axis-label:first-child {
+  transform: translateY(0);
+}
+
+.tracker-chart-axis-label:last-child {
+  transform: translateY(-100%);
+}
+
+.tracker-chart-plot {
+  position: relative;
+  flex: 1;
+  height: 100%;
+}
+
+.tracker-chart-gridline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--color-border);
+  pointer-events: none;
+}
+
+.tracker-chart-bars {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: stretch;
+}
+
+.tracker-chart-month-group {
+  flex: 0 0 72px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 4px;
+  height: 100%;
+  padding: 0 10px;
+  box-sizing: border-box;
+}
+
+.tracker-chart-bar {
+  flex: 1;
+  min-width: 4px;
+  max-width: 18px;
+  border-radius: 4px 4px 0 0;
+  opacity: .85;
+  transition: opacity .2s ease;
+  z-index: 1;
+}
+
+.tracker-chart-bar:hover {
+  opacity: 1;
+}
+
+.tracker-chart-months {
+  display: flex;
+  margin-left: 38px;
+  margin-top: 10px;
+}
+
+.tracker-chart-month {
+  flex: 0 0 72px;
+  text-align: center;
+  color: var(--color-muted);
+  font-size: 10px;
 }
 
 .tracker-chart-legend {
   display: flex;
   flex-wrap: wrap;
   gap: 10px 16px;
-  margin-bottom: 20px;
+  margin-top: 20px;
 }
 
 .tracker-chart-legend-item {
@@ -1719,62 +1824,19 @@ body.light-mode .tracker-date-input {
   font-size: 10px;
 }
 
-.tracker-monthly-chart-scroll {
-  width: 100%;
-  overflow-x: auto;
-  overflow-y: hidden;
-  scrollbar-width: thin;
-  scrollbar-color: var(--color-muted-dark) transparent;
-  padding-bottom: 8px;
+.tracker-chart-legend-dot {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  border-radius: 50%;
 }
 
-.tracker-monthly-chart {
-  display: grid;
-  grid-auto-flow: column;
-  align-items: stretch;
-  gap: 5px;
-  width: max-content;
-  height: 165px;
-}
-
-.tracker-chart-column {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  height: 100%;
-  min-width: 0;
-}
-
-.tracker-chart-bars {
-  flex: 1;
-  width: 100%;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  gap: 2px;
-  min-height: 0;
-}
-
-.tracker-chart-bar {
-  flex: 1;
-  max-width: 12px;
-  min-width: 2px;
-  border-radius: 3px 3px 1px 1px;
-  transition: height .3s ease;
-}
-
-.tracker-chart-month {
-  font-size: 10px;
+.tracker-chart-empty {
+  padding: 24px 0;
   color: var(--color-muted);
-  margin-top: 9px;
+  font-size: 12px;
 }
 
-.tracker-chart-year {
-  font-size: 9px;
-  color: var(--color-text);
-  font-weight: 600;
-  margin-top: 3px;
-}
 
 
 
