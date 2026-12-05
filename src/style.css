@@ -1635,7 +1635,7 @@ body.light-mode .tracker-date-input {
 .tracker-stats {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 12px;
 }
 
 .tracker-stats-section {
@@ -1658,30 +1658,21 @@ body.light-mode .tracker-date-input {
   overflow-y: hidden;
   scrollbar-width: thin;
   scrollbar-color: var(--color-muted-dark) transparent;
-  padding-bottom: 8px;
+  scroll-behavior: smooth;
+  scroll-snap-type: x mandatory;
 }
 
 .tracker-stats-calendar-years {
   display: flex;
   align-items: flex-start;
-  gap: 20px;
+  gap: 12px;
   width: max-content;
 }
 
 .tracker-stats-year {
-  width: 620px;
-  flex-shrink: 0;
-}
-
-.tracker-stats-year-label {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--color-text);
-  margin-bottom: 14px;
-}
-
-.tracker-stats-calendar {
-  width: 100%;
+  flex: 0 0 auto;
+  min-width: 0;
+  scroll-snap-align: end;
 }
 
 .tracker-stats-calendar-footer {
@@ -1692,51 +1683,40 @@ body.light-mode .tracker-date-input {
   font-size: 11px;
 }
 
-/* MONTHLY CHARTS */
-
-.tracker-stats-charts {
+.tracker-stats-summary {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-}
-
-.tracker-stats-chart-card {
-  padding: 16px;
+  gap: 8px;
+  padding: 20px;
   border: 1px solid var(--color-card-border);
   border-radius: 17px;
   background: var(--color-card);
-  min-width: 0;
 }
 
-.tracker-stats-chart-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 16px;
-}
-
-.tracker-stat-info {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.tracker-stat-info strong {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 12px;
-}
-
-.tracker-stat-info small {
+.tracker-stats-label {
   color: var(--color-muted);
   font-size: 10px;
+  letter-spacing: 1.2px;
+}
+
+.tracker-monthly-chart-wrapper {
+  margin-top: 16px;
+  min-width: 0;
+}
+
+.tracker-chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  margin-bottom: 20px;
+}
+
+.tracker-chart-legend-item {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 7px;
+  gap: 6px;
+  color: var(--color-muted);
+  font-size: 10px;
 }
 
 .tracker-monthly-chart-scroll {
@@ -1751,50 +1731,42 @@ body.light-mode .tracker-date-input {
 .tracker-monthly-chart {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: 42px;
   align-items: stretch;
-  gap: 6px;
+  gap: 5px;
   width: max-content;
-  height: 155px;
+  height: 165px;
 }
 
 .tracker-chart-column {
   display: flex;
   flex-direction: column;
   align-items: center;
-  min-width: 0;
   height: 100%;
+  min-width: 0;
 }
 
-.tracker-chart-value {
-  height: 15px;
-  font-size: 10px;
-  color: var(--color-muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.tracker-chart-bar-container {
+.tracker-chart-bars {
   flex: 1;
   width: 100%;
   display: flex;
   align-items: flex-end;
   justify-content: center;
+  gap: 2px;
   min-height: 0;
 }
 
 .tracker-chart-bar {
-  width: 18px;
-  max-width: 100%;
-  min-height: 2px;
-  border-radius: 4px 4px 2px 2px;
-  opacity: .8;
+  flex: 1;
+  max-width: 12px;
+  min-width: 2px;
+  border-radius: 3px 3px 1px 1px;
   transition: height .3s ease;
 }
 
 .tracker-chart-month {
   font-size: 10px;
   color: var(--color-muted);
-  margin-top: 8px;
+  margin-top: 9px;
 }
 
 .tracker-chart-year {
@@ -1804,23 +1776,6 @@ body.light-mode .tracker-date-input {
   margin-top: 3px;
 }
 
-/* TRACKER TRENDS */
-
-.tracker-stat-trend {
-  font-size: 10px;
-}
-
-.tracker-stat-trend.positive {
-  color: #78c9a5;
-}
-
-.tracker-stat-trend.negative {
-  color: #ff9b9b;
-}
-
-.tracker-stat-trend.neutral {
-  color: var(--color-muted);
-}
 
 
 /* MOBILE */
