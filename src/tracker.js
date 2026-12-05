@@ -819,9 +819,7 @@ function renderStatsCalendar(startDate) {
   const years = [];
 
   for (let year = firstYear; year <= currentYear; year++) {
-    const yearStart = year === firstYear
-      ? startDate
-      : `${year}-01-01`;
+    const yearStart = `${year}-01-01`;
 
     const yearEnd = year === currentYear
       ? today
