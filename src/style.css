@@ -1705,31 +1705,21 @@ body.light-mode .tracker-date-input {
   min-width: 0;
 }
 
-.tracker-monthly-chart-scroll {
-  width: 100%;
-  overflow-x: auto;
-  overflow-y: hidden;
-  padding-bottom: 8px;
-  scrollbar-width: thin;
-  scrollbar-color: var(--color-border) transparent;
-}
-
-.tracker-monthly-chart {
-  width: max-content;
-  min-width: 100%;
-  padding: 18px 4px 8px;
-}
+/* CHART LAYOUT */
 
 .tracker-chart-main {
   display: flex;
+  align-items: stretch;
   gap: 10px;
-  height: 165px;
+  height: 190px;
 }
+
+/* FIXED AXIS */
 
 .tracker-chart-axis {
   position: relative;
   flex: 0 0 28px;
-  height: 100%;
+  height: 165px;
 }
 
 .tracker-chart-axis-label {
@@ -1749,10 +1739,29 @@ body.light-mode .tracker-date-input {
   transform: translateY(-100%);
 }
 
+/* SCROLLABLE PLOT */
+
+.tracker-monthly-chart-scroll {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 8px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border) transparent;
+}
+
+.tracker-monthly-chart {
+  width: max-content;
+  min-width: 100%;
+  height: 165px;
+  position: relative;
+}
+
 .tracker-chart-plot {
   position: relative;
-  flex: 1;
   height: 100%;
+  width: 100%;
 }
 
 .tracker-chart-gridline {
@@ -1796,6 +1805,8 @@ body.light-mode .tracker-date-input {
   opacity: 1;
 }
 
+/* MONTH LABELS */
+
 .tracker-chart-months {
   display: flex;
   margin-left: 38px;
@@ -1808,6 +1819,8 @@ body.light-mode .tracker-date-input {
   color: var(--color-muted);
   font-size: 10px;
 }
+
+/* FIXED LEGEND */
 
 .tracker-chart-legend {
   display: flex;
@@ -1836,8 +1849,6 @@ body.light-mode .tracker-date-input {
   color: var(--color-muted);
   font-size: 12px;
 }
-
-
 
 
 /* MOBILE */
