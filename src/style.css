@@ -1809,8 +1809,8 @@ body.light-mode .tracker-date-input {
 
 .tracker-chart-months {
   display: flex;
-  margin-left: 38px;
   margin-top: 10px;
+  margin-left: 0;
 }
 
 .tracker-chart-month {
