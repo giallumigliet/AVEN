@@ -1692,6 +1692,26 @@ body.light-mode .tracker-date-input {
   font-weight: 600;
 }
 
+
+
+.tracker-stats-calendar {
+  margin-top: 20px;
+}
+
+.tracker-stats-calendar-footer {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 12px;
+  color: var(--color-muted);
+  font-size: 11px;
+}
+
+.tracker-stats-list {
+  margin-top: 24px;
+}
+
+
+
 /* MOBILE */
 
 @media (max-width: 600px) {
