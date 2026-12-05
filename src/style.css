@@ -1748,7 +1748,7 @@ body.light-mode .tracker-date-input {
   overflow-y: hidden;
   padding-bottom: 8px;
   scrollbar-width: thin;
-  scrollbar-color: var(--color-border) transparent;
+  scrollbar-color: var(--color-muted-dark) transparent;
 }
 
 .tracker-monthly-chart {
