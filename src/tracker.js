@@ -719,6 +719,89 @@ function toggleStats() {
   renderTrackers();
 }
 
+
+// ======================================================
+// CALENDARIO STATISTICHE AGGREGATO
+// ======================================================
+
+function renderStatsYearGrid() {
+  const year = new Date().getFullYear();
+  const dates = getYearDates(year);
+
+  // Raggruppa i completamenti per giornata
+  const dailyCompletions = {};
+
+  trackers.forEach((tracker) => {
+    const days = occurrences[tracker.id] || new Set();
+    const color = tracker.color || COLORS[0];
+
+    days.forEach((dateString) => {
+      if (!dailyCompletions[dateString]) {
+        dailyCompletions[dateString] = [];
+      }
+
+      dailyCompletions[dateString].push({
+        name: tracker.name || "Untitled tracker",
+        color
+      });
+    });
+  });
+
+  return dates.map((date) => {
+    const dateString = getLocalDateString(date);
+
+    const isCurrentYear = date.getFullYear() === year;
+    const isFuture = dateString > today;
+
+    const completedTrackers = dailyCompletions[dateString] || [];
+
+    // Evita di ripetere lo stesso colore
+    const colors = [
+      ...new Set(completedTrackers.map((item) => item.color))
+    ];
+
+    let background = "";
+
+    if (colors.length === 1) {
+      background = colors[0];
+    } else if (colors.length > 1) {
+      const stops = colors.map((color, index) => {
+        const start = (index / colors.length) * 100;
+        const end = ((index + 1) / colors.length) * 100;
+
+        return `${color} ${start}%, ${color} ${end}%`;
+      });
+
+      background = `linear-gradient(135deg, ${stops.join(", ")})`;
+    }
+
+    const style = background
+      ? `background: ${background};`
+      : "";
+
+    const tooltip = completedTrackers.length
+      ? `${formatDate(dateString)}\n${completedTrackers
+          .map((item) => item.name)
+          .join(", ")}`
+      : formatDate(dateString);
+
+    return `
+      <div
+        class="tracker-day ${completedTrackers.length ? "completed" : ""} ${isFuture || !isCurrentYear ? "outside" : ""}"
+        style="${style}"
+        title="${escapeHTML(tooltip)}"
+      ></div>
+    `;
+  }).join("");
+}
+
+
+
+
+
+
+
+
 function renderStats() {
   const total = trackers.reduce((sum, tracker) => {
     return sum + (occurrences[tracker.id]?.size || 0);
@@ -732,25 +815,50 @@ function renderStats() {
         <strong>${total}</strong>
       </div>
 
-      ${trackers.map((tracker) => {
-        const days = occurrences[tracker.id] || new Set();
+      <div class="tracker-stats-calendar">
 
-        return `
-          <div
-            class="tracker-stat-row"
-            style="--tracker-color: ${tracker.color || COLORS[0]}"
-          >
-            <span class="tracker-color-dot"></span>
+        <div class="tracker-calendar">
 
-            <div class="tracker-stat-info">
-              <strong>${escapeHTML(tracker.name || "Untitled tracker")}</strong>
-              <small>${days.size} completions this year</small>
-            </div>
-
-            <strong>${days.size}</strong>
+          <div class="tracker-months">
+            ${renderMonthLabels()}
           </div>
-        `;
-      }).join("")}
+
+          <div class="tracker-grid">
+            ${renderStatsYearGrid()}
+          </div>
+
+        </div>
+
+        <div class="tracker-stats-calendar-footer">
+          <span>All trackers</span>
+          <span>${new Date().getFullYear()}</span>
+        </div>
+
+      </div>
+
+      <div class="tracker-stats-list">
+
+        ${trackers.map((tracker) => {
+          const days = occurrences[tracker.id] || new Set();
+
+          return `
+            <div
+              class="tracker-stat-row"
+              style="--tracker-color: ${tracker.color || COLORS[0]}"
+            >
+              <span class="tracker-color-dot"></span>
+
+              <div class="tracker-stat-info">
+                <strong>${escapeHTML(tracker.name || "Untitled tracker")}</strong>
+                <small>${days.size} completions this year</small>
+              </div>
+
+              <strong>${days.size}</strong>
+            </div>
+          `;
+        }).join("")}
+
+      </div>
 
     </div>
   `;
