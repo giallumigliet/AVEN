@@ -1701,7 +1701,7 @@ body.light-mode .tracker-date-input {
 
 
 .tracker-monthly-chart-wrapper {
-  margin-top: 16px;
+  margin-top: 5px;
   min-width: 0;
 }
 
@@ -1746,7 +1746,6 @@ body.light-mode .tracker-date-input {
   min-width: 0;
   overflow-x: auto;
   overflow-y: hidden;
-  padding-bottom: 8px;
   scrollbar-width: thin;
   scrollbar-color: var(--color-muted-dark) transparent;
 }
@@ -1828,7 +1827,7 @@ body.light-mode .tracker-date-input {
   display: flex;
   flex-wrap: wrap;
   gap: 10px 16px;
-  margin-top: 20px;
+  margin-top: 5px;
 }
 
 .tracker-chart-legend-item {
