@@ -977,36 +977,48 @@ function renderMonthlyChart(startDate) {
   `).join("");
 
   return `
-    <div class="tracker-monthly-chart-scroll">
-      <div class="tracker-monthly-chart">
-
-        <div class="tracker-chart-main">
-
-          <div class="tracker-chart-axis">
-            ${gridLines}
-          </div>
-
-          <div class="tracker-chart-plot">
-            ${Array.from({ length: 5 }, () => `
-              <div class="tracker-chart-gridline"></div>
-            `).join("")}
-
-            <div class="tracker-chart-bars">
-              ${bars}
+    <div class="tracker-monthly-chart-wrapper">
+  
+      <div class="tracker-chart-main">
+  
+        <div class="tracker-chart-axis">
+          ${gridLines.replace(
+            /<div class="tracker-chart-gridline"[\s\S]*?<\/div>/g,
+            ""
+          )}
+        </div>
+  
+        <div class="tracker-monthly-chart-scroll">
+          <div class="tracker-monthly-chart">
+  
+            <div class="tracker-chart-plot">
+  
+              ${Array.from({ length: 5 }, (_, index) => `
+                <div
+                  class="tracker-chart-gridline"
+                  style="top: ${index * 25}%"
+                ></div>
+              `).join("")}
+  
+              <div class="tracker-chart-bars">
+                ${bars}
+              </div>
+  
             </div>
+  
+            <div class="tracker-chart-months">
+              ${monthLabels}
+            </div>
+  
           </div>
-
         </div>
-
-        <div class="tracker-chart-months">
-          ${monthLabels}
-        </div>
-
-        <div class="tracker-chart-legend">
-          ${legend}
-        </div>
-
+  
       </div>
+  
+      <div class="tracker-chart-legend">
+        ${legend}
+      </div>
+  
     </div>
   `;
 }
