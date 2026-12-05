@@ -808,11 +808,6 @@ function renderStats() {
   trackerList.innerHTML = `
     <div class="tracker-stats">
 
-      <div class="tracker-stats-summary">
-        <span class="tracker-stats-label">TOTAL COMPLETIONS THIS YEAR</span>
-        <strong>${total}</strong>
-      </div>
-
       <div class="tracker-card">
         <div class="tracker-stats-calendar">
   
@@ -836,7 +831,12 @@ function renderStats() {
         </div>
       </div>
 
-      
+
+      <div class="tracker-stats-summary">
+        <span class="tracker-stats-label">TOTAL COMPLETIONS THIS YEAR</span>
+        <strong>${total}</strong>
+      </div>
+
 
       <div class="tracker-stats-list">
 
