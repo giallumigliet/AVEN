@@ -1708,7 +1708,8 @@ body.light-mode .tracker-date-input {
 }
 
 .tracker-stats-list {
-  margin-top: 24px;
+  gap: 4px;
+  display: grid;
 }
 
 
