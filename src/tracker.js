@@ -796,66 +796,191 @@ function renderStatsYearGrid() {
 
 
 
+function getMonthlyOccurrences(tracker = null) {
+  const year = new Date().getFullYear();
+
+  const monthlyCounts = Array(12).fill(0);
+
+  const selectedTrackers = tracker ? [tracker] : trackers;
+
+  selectedTrackers.forEach((item) => {
+    const days = occurrences[item.id] || new Set();
+
+    days.forEach((dateString) => {
+      const [entryYear, entryMonth] = dateString.split("-").map(Number);
+
+      if (entryYear === year) {
+        monthlyCounts[entryMonth - 1]++;
+      }
+    });
+  });
+
+  return monthlyCounts;
+}
+
+
+function getMonthlyTrend(current, previous) {
+  const difference = current - previous;
+
+  if (difference > 0) {
+    return {
+      text: `↑ ${difference} vs last month`,
+      className: "positive"
+    };
+  }
+
+  if (difference < 0) {
+    return {
+      text: `↓ ${Math.abs(difference)} vs last month`,
+      className: "negative"
+    };
+  }
+
+  return {
+    text: "— No change",
+    className: "neutral"
+  };
+}
+
+
+function renderMonthlyChart() {
+  const monthlyCounts = getMonthlyOccurrences();
+
+  const currentMonth = new Date().getMonth();
+  const maxCount = Math.max(...monthlyCounts, 1);
+
+  const months = Array.from({ length: 12 }, (_, index) => {
+    return new Date(
+      new Date().getFullYear(),
+      index,
+      1
+    ).toLocaleDateString("en", { month: "short" });
+  });
+
+  return `
+    <div class="tracker-monthly-chart">
+
+      <div class="tracker-chart-bars">
+        ${monthlyCounts.map((count, index) => {
+          const height = count > 0
+            ? Math.max((count / maxCount) * 100, 3)
+            : 2;
+
+          return `
+            <div class="tracker-chart-column ${index === currentMonth ? "current" : ""}">
+
+              <span class="tracker-chart-value">${count}</span>
+
+              <div class="tracker-chart-bar-container">
+                <div
+                  class="tracker-chart-bar"
+                  style="height: ${height}%"
+                ></div>
+              </div>
+
+              <span class="tracker-chart-month">${months[index]}</span>
+
+            </div>
+          `;
+        }).join("")}
+      </div>
+
+    </div>
+  `;
+}
+
 
 
 
 
 function renderStats() {
-  const total = trackers.reduce((sum, tracker) => {
-    return sum + (occurrences[tracker.id]?.size || 0);
-  }, 0);
+  const currentMonth = new Date().getMonth();
+
+  const previousMonth = currentMonth === 0
+    ? 11
+    : currentMonth - 1;
+
+  const monthlyCounts = getMonthlyOccurrences();
 
   trackerList.innerHTML = `
     <div class="tracker-stats">
 
+      <!-- YEAR CALENDAR -->
       <div class="tracker-card">
+
         <div class="tracker-stats-calendar">
-  
+
           <div class="tracker-calendar">
-  
+
             <div class="tracker-months">
               ${renderMonthLabels()}
             </div>
-  
+
             <div class="tracker-grid">
               ${renderStatsYearGrid()}
             </div>
-  
+
           </div>
-  
+
           <div class="tracker-stats-calendar-footer">
             <span>All trackers</span>
             <span>${new Date().getFullYear()}</span>
           </div>
-  
+
         </div>
+
       </div>
 
 
+      <!-- MONTHLY CHART -->
       <div class="tracker-stats-summary">
-        <span class="tracker-stats-label">TOTAL COMPLETIONS THIS YEAR</span>
-        <strong>${total}</strong>
+
+        <span class="tracker-stats-label">
+          MONTHLY ACTIVITY
+        </span>
+
+        ${renderMonthlyChart()}
+
       </div>
 
 
+      <!-- INDIVIDUAL TRACKER STATS -->
       <div class="tracker-stats-list">
 
         ${trackers.map((tracker) => {
-          const days = occurrences[tracker.id] || new Set();
+          const monthly = getMonthlyOccurrences(tracker);
+
+          const currentCount = monthly[currentMonth];
+          const previousCount = monthly[previousMonth];
+
+          const trend = getMonthlyTrend(
+            currentCount,
+            previousCount
+          );
 
           return `
             <div
               class="tracker-stat-row"
               style="--tracker-color: ${tracker.color || COLORS[0]}"
             >
+
               <span class="tracker-color-dot"></span>
 
               <div class="tracker-stat-info">
-                <strong>${escapeHTML(tracker.name || "Untitled tracker")}</strong>
-                <small>${days.size} completions this year</small>
+
+                <strong>
+                  ${escapeHTML(tracker.name || "Untitled tracker")}
+                </strong>
+
+                <small>
+                  ${currentCount} this month
+                  <span class="tracker-stat-trend ${trend.className}">
+                    ${trend.text}
+                  </span>
+                </small>
+
               </div>
 
-              <strong>${days.size}</strong>
             </div>
           `;
         }).join("")}
