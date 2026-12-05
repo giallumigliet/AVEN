@@ -39,7 +39,7 @@ body.light-mode {
   --color-accent-soft: rgba(21, 159, 212, 0.13);
   --color-panel: rgba(255, 255, 255, 0.95);
   --color-panel-border: rgba(20, 30, 40, 0.12);
-  --color-card: rgba(30, 45, 60, 0.055);
+  --color-: rgba(30, 45, 60, 0.055);
   --color-card-border: rgba(20, 30, 40, 0.09);
   --color-danger: #d95757;
   --color-danger-soft: rgba(217, 87, 87, 0.12);
@@ -1402,7 +1402,7 @@ body.light-mode .connect-calendar-button:hover {
 
 .tracker-card {
   flex-shrink: 0;
-  padding: 16px;
+  padding: 12px;
   border: 1px solid var(--color-card-border);
   border-radius: 18px;
   background: var(--color-card);
@@ -1443,7 +1443,7 @@ body.light-mode .connect-calendar-button:hover {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 17px;
+  margin-bottom: 10px;
 }
 
 .tracker-date-input {
@@ -1696,7 +1696,7 @@ body.light-mode .tracker-date-input {
 
 
 .tracker-stats-calendar {
-  margin-top: 20px;
+  
 }
 
 .tracker-stats-calendar-footer {
