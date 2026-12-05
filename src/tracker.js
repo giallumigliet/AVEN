@@ -280,19 +280,9 @@ async function loadTrackers() {
   `;
 
   try {
-    const year = new Date().getFullYear();
-
-    // Una lettura per tutti i tracker e una per tutte
-    // le registrazioni dell'anno corrente.
-    const entriesQuery = query(
-      trackerEntriesCollection(),
-      where("date", ">=", `${year}-01-01`),
-      where("date", "<=", `${year}-12-31`)
-    );
-
     const [trackerSnapshot, entrySnapshot] = await Promise.all([
       getDocs(trackersCollection()),
-      getDocs(entriesQuery)
+      getDocs(trackerEntriesCollection())
     ]);
 
     trackers = trackerSnapshot.docs.map((document) => ({
@@ -724,11 +714,43 @@ function toggleStats() {
 // CALENDARIO STATISTICHE AGGREGATO
 // ======================================================
 
-function renderStatsYearGrid() {
-  const year = new Date().getFullYear();
-  const dates = getYearDates(year);
+// ======================================================
+// STATISTICHE
+// ======================================================
 
-  // Raggruppa i completamenti per giornata
+function getHistoryStartDate() {
+  const dates = trackers.flatMap((tracker) =>
+    [...(occurrences[tracker.id] || new Set())]
+  );
+
+  if (!dates.length) return today;
+
+  return dates.sort()[0];
+}
+
+
+// ======================================================
+// CALENDARIO STATISTICHE
+// ======================================================
+
+function getStatsYearDates(startDate, endDate) {
+  const dates = [];
+
+  const cursor = new Date(`${startDate}T12:00:00`);
+  const end = new Date(`${endDate}T12:00:00`);
+
+  while (cursor <= end) {
+    dates.push(new Date(cursor));
+    cursor.setDate(cursor.getDate() + 1);
+  }
+
+  return dates;
+}
+
+
+function renderStatsYearGrid(year, startDate, endDate) {
+  const dates = getStatsYearDates(startDate, endDate);
+
   const dailyCompletions = {};
 
   trackers.forEach((tracker) => {
@@ -747,15 +769,10 @@ function renderStatsYearGrid() {
     });
   });
 
-  return dates.map((date) => {
+  return dates.map((date, index) => {
     const dateString = getLocalDateString(date);
-
-    const isCurrentYear = date.getFullYear() === year;
-    const isFuture = dateString > today;
-
     const completedTrackers = dailyCompletions[dateString] || [];
 
-    // Evita di ripetere lo stesso colore
     const colors = [
       ...new Set(completedTrackers.map((item) => item.color))
     ];
@@ -765,17 +782,18 @@ function renderStatsYearGrid() {
     if (colors.length === 1) {
       background = colors[0];
     } else if (colors.length > 1) {
-      const stops = colors.map((color, index) => {
-        const position = (index / (colors.length - 1)) * 100;
+      const stops = colors.map((color, i) => {
+        const position = (i / (colors.length - 1)) * 100;
         return `${color} ${position}%`;
       });
-    
+
       background = `linear-gradient(135deg, ${stops.join(", ")})`;
     }
 
-    const style = background
-      ? `background: ${background};`
-      : "";
+    const style = [
+      index === 0 ? `grid-column-start: ${date.getDay() + 1}` : "",
+      background ? `background: ${background}` : ""
+    ].filter(Boolean).join(";");
 
     const tooltip = completedTrackers.length
       ? `${formatDate(dateString)}\n${completedTrackers
@@ -785,7 +803,7 @@ function renderStatsYearGrid() {
 
     return `
       <div
-        class="tracker-day ${completedTrackers.length ? "completed" : ""} ${isFuture || !isCurrentYear ? "outside" : ""}"
+        class="tracker-day ${completedTrackers.length ? "completed" : ""}"
         style="${style}"
         title="${escapeHTML(tooltip)}"
       ></div>
@@ -794,95 +812,171 @@ function renderStatsYearGrid() {
 }
 
 
+function renderStatsCalendar(startDate) {
+  const firstYear = Number(startDate.slice(0, 4));
+  const currentYear = new Date().getFullYear();
+
+  const years = [];
+
+  for (let year = firstYear; year <= currentYear; year++) {
+    const yearStart = year === firstYear
+      ? startDate
+      : `${year}-01-01`;
+
+    const yearEnd = year === currentYear
+      ? today
+      : `${year}-12-31`;
+
+    years.push(`
+      <div class="tracker-stats-year">
+        <div class="tracker-calendar">
+
+          <div class="tracker-months">
+            ${renderMonthLabels()}
+          </div>
+
+          <div class="tracker-grid">
+            ${renderStatsYearGrid(year, yearStart, yearEnd)}
+          </div>
+
+        </div>
+
+        <div class="tracker-stats-calendar-footer">
+          <span>All trackers</span>
+          <span>${year}</span>
+        </div>
+      </div>
+    `);
+  }
+
+  return `
+    <div class="tracker-stats-calendar-scroll">
+      <div class="tracker-stats-calendar-years">
+        ${years.join("")}
+      </div>
+    </div>
+  `;
+}
 
 
-function getMonthlyOccurrences(tracker = null) {
-  const year = new Date().getFullYear();
+// ======================================================
+// GRAFICO OCCORRENZE MENSILI
+// ======================================================
 
-  const monthlyCounts = Array(12).fill(0);
+function renderMonthlyChart(startDate) {
+  const firstMonth = new Date(
+    Number(startDate.slice(0, 4)),
+    Number(startDate.slice(5, 7)) - 1,
+    1
+  );
 
-  const selectedTrackers = tracker ? [tracker] : trackers;
+  const lastMonth = new Date(
+    new Date().getFullYear(),
+    new Date().getMonth(),
+    1
+  );
 
-  selectedTrackers.forEach((item) => {
-    const days = occurrences[item.id] || new Set();
+  const months = [];
 
-    days.forEach((dateString) => {
-      const [entryYear, entryMonth] = dateString.split("-").map(Number);
+  const cursor = new Date(firstMonth);
 
-      if (entryYear === year) {
-        monthlyCounts[entryMonth - 1]++;
-      }
+  while (cursor <= lastMonth) {
+    months.push({
+      key: `${cursor.getFullYear()}-${String(cursor.getMonth() + 1).padStart(2, "0")}`,
+      label: cursor.toLocaleDateString("en", { month: "short" }),
+      year: cursor.getFullYear()
+    });
+
+    cursor.setMonth(cursor.getMonth() + 1);
+  }
+
+  const counts = {};
+
+  trackers.forEach((tracker) => {
+    counts[tracker.id] = {};
+
+    (occurrences[tracker.id] || new Set()).forEach((dateString) => {
+      const monthKey = dateString.slice(0, 7);
+
+      counts[tracker.id][monthKey] =
+        (counts[tracker.id][monthKey] || 0) + 1;
     });
   });
 
-  return monthlyCounts;
-}
+  const maxCount = Math.max(
+    1,
+    ...trackers.flatMap((tracker) =>
+      months.map((month) => counts[tracker.id][month.key] || 0)
+    )
+  );
 
+  const groupWidth = Math.max(58, trackers.length * 12 + 16);
 
-function getMonthlyTrend(current, previous) {
-  const difference = current - previous;
+  const legend = trackers.map((tracker) => `
+    <div class="tracker-chart-legend-item">
+      <span
+        class="tracker-color-dot"
+        style="background:${tracker.color || COLORS[0]}"
+      ></span>
+      <span>${escapeHTML(tracker.name || "Untitled tracker")}</span>
+    </div>
+  `).join("");
 
-  if (difference > 0) {
-    return {
-      text: `↑ ${difference} vs last month`,
-      className: "positive"
-    };
-  }
+  const columns = months.map((month) => {
+    const bars = trackers.map((tracker) => {
+      const count = counts[tracker.id][month.key] || 0;
+      const height = count
+        ? Math.max((count / maxCount) * 100, 2)
+        : 0;
 
-  if (difference < 0) {
-    return {
-      text: `↓ ${Math.abs(difference)} vs last month`,
-      className: "negative"
-    };
-  }
+      return `
+        <div
+          class="tracker-chart-bar"
+          style="
+            height:${height}%;
+            background:${tracker.color || COLORS[0]};
+          "
+          title="${escapeHTML(tracker.name || "Untitled tracker")}: ${count} · ${month.label} ${month.year}"
+        ></div>
+      `;
+    }).join("");
 
-  return {
-    text: "— No change",
-    className: "neutral"
-  };
-}
+    return `
+      <div
+        class="tracker-chart-column"
+        style="width:${groupWidth}px"
+      >
+        <div class="tracker-chart-bars">
+          ${bars}
+        </div>
 
+        <span class="tracker-chart-month">
+          ${month.label}
+        </span>
 
-function renderMonthlyChart() {
-  const monthlyCounts = getMonthlyOccurrences();
-
-  const currentMonth = new Date().getMonth();
-  const maxCount = Math.max(...monthlyCounts, 1);
-
-  const months = Array.from({ length: 12 }, (_, index) => {
-    return new Date(
-      new Date().getFullYear(),
-      index,
-      1
-    ).toLocaleDateString("en", { month: "short" });
-  });
+        ${month.key.endsWith("-01") ? `
+          <span class="tracker-chart-year">
+            ${month.year}
+          </span>
+        ` : ""}
+      </div>
+    `;
+  }).join("");
 
   return `
-    <div class="tracker-monthly-chart">
+    <div class="tracker-monthly-chart-wrapper">
 
-      <div class="tracker-chart-bars">
-        ${monthlyCounts.map((count, index) => {
-          const height = count > 0
-            ? Math.max((count / maxCount) * 100, 3)
-            : 2;
+      <div class="tracker-chart-legend">
+        ${legend}
+      </div>
 
-          return `
-            <div class="tracker-chart-column ${index === currentMonth ? "current" : ""}">
-
-              <span class="tracker-chart-value">${count}</span>
-
-              <div class="tracker-chart-bar-container">
-                <div
-                  class="tracker-chart-bar"
-                  style="height: ${height}%"
-                ></div>
-              </div>
-
-              <span class="tracker-chart-month">${months[index]}</span>
-
-            </div>
-          `;
-        }).join("")}
+      <div class="tracker-monthly-chart-scroll">
+        <div
+          class="tracker-monthly-chart"
+          style="grid-auto-columns:${groupWidth}px"
+        >
+          ${columns}
+        </div>
       </div>
 
     </div>
@@ -890,105 +984,60 @@ function renderMonthlyChart() {
 }
 
 
-
-
+// ======================================================
+// RENDER STATISTICHE
+// ======================================================
 
 function renderStats() {
-  const currentMonth = new Date().getMonth();
-
-  const previousMonth = currentMonth === 0
-    ? 11
-    : currentMonth - 1;
-
-  const monthlyCounts = getMonthlyOccurrences();
+  const startDate = getHistoryStartDate();
 
   trackerList.innerHTML = `
     <div class="tracker-stats">
 
-      <!-- YEAR CALENDAR -->
       <div class="tracker-card">
-
         <div class="tracker-stats-calendar">
-
-          <div class="tracker-calendar">
-
-            <div class="tracker-months">
-              ${renderMonthLabels()}
-            </div>
-
-            <div class="tracker-grid">
-              ${renderStatsYearGrid()}
-            </div>
-
-          </div>
-
-          <div class="tracker-stats-calendar-footer">
-            <span>All trackers</span>
-            <span>${new Date().getFullYear()}</span>
-          </div>
-
+          ${renderStatsCalendar(startDate)}
         </div>
-
       </div>
 
-
-      <!-- MONTHLY CHART -->
       <div class="tracker-stats-summary">
 
         <span class="tracker-stats-label">
           MONTHLY ACTIVITY
         </span>
 
-        ${renderMonthlyChart()}
-
-      </div>
-
-
-      <!-- INDIVIDUAL TRACKER STATS -->
-      <div class="tracker-stats-list">
-
-        ${trackers.map((tracker) => {
-          const monthly = getMonthlyOccurrences(tracker);
-
-          const currentCount = monthly[currentMonth];
-          const previousCount = monthly[previousMonth];
-
-          const trend = getMonthlyTrend(
-            currentCount,
-            previousCount
-          );
-
-          return `
-            <div
-              class="tracker-stat-row"
-              style="--tracker-color: ${tracker.color || COLORS[0]}"
-            >
-
-              <span class="tracker-color-dot"></span>
-
-              <div class="tracker-stat-info">
-
-                <strong>
-                  ${escapeHTML(tracker.name || "Untitled tracker")}
-                </strong>
-
-                <small>
-                  ${currentCount} this month
-                  <span class="tracker-stat-trend ${trend.className}">
-                    ${trend.text}
-                  </span>
-                </small>
-
-              </div>
-
-            </div>
-          `;
-        }).join("")}
+        ${renderMonthlyChart(startDate)}
 
       </div>
 
     </div>
   `;
+
+  // Mostra inizialmente l'anno corrente
+  const calendarScroll = trackerList.querySelector(
+    ".tracker-stats-calendar-scroll"
+  );
+
+  if (calendarScroll) {
+    const yearCards = calendarScroll.querySelectorAll(
+      ".tracker-stats-year"
+    );
+
+    yearCards.forEach((yearCard) => {
+      yearCard.style.width = `${calendarScroll.clientWidth}px`;
+    });
+
+    calendarScroll.scrollLeft = calendarScroll.scrollWidth;
+  }
+
+  // Mostra inizialmente i mesi più recenti
+  const chartScroll = trackerList.querySelector(
+    ".tracker-monthly-chart-scroll"
+  );
+
+  if (chartScroll) {
+    chartScroll.scrollLeft = chartScroll.scrollWidth;
+  }
 }
 
 // ======================================================
