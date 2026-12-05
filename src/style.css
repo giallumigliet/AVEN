@@ -1629,22 +1629,19 @@ body.light-mode .tracker-date-input {
   margin-top: 4px;
 }
 
+
 /* STATS */
 
 .tracker-stats {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 20px;
 }
 
-.tracker-stats-summary {
+.tracker-stats-section {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 20px;
-  border: 1px solid var(--color-card-border);
-  border-radius: 17px;
-  background: var(--color-card);
+  gap: 12px;
 }
 
 .tracker-stats-label {
@@ -1653,19 +1650,69 @@ body.light-mode .tracker-date-input {
   letter-spacing: 1.2px;
 }
 
-.tracker-stats-summary strong {
-  font-size: 36px;
-  font-weight: 500;
+/* ALL-TIME CALENDAR */
+
+.tracker-stats-calendar-scroll {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-muted-dark) transparent;
+  padding-bottom: 8px;
 }
 
-.tracker-stat-row {
+.tracker-stats-calendar-years {
   display: flex;
-  align-items: center;
-  gap: 11px;
-  padding: 13px;
+  align-items: flex-start;
+  gap: 20px;
+  width: max-content;
+}
+
+.tracker-stats-year {
+  width: 620px;
+  flex-shrink: 0;
+}
+
+.tracker-stats-year-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text);
+  margin-bottom: 14px;
+}
+
+.tracker-stats-calendar {
+  width: 100%;
+}
+
+.tracker-stats-calendar-footer {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 12px;
+  color: var(--color-muted);
+  font-size: 11px;
+}
+
+/* MONTHLY CHARTS */
+
+.tracker-stats-charts {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tracker-stats-chart-card {
+  padding: 16px;
   border: 1px solid var(--color-card-border);
-  border-radius: 14px;
+  border-radius: 17px;
   background: var(--color-card);
+  min-width: 0;
+}
+
+.tracker-stats-chart-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
 }
 
 .tracker-stat-info {
@@ -1686,44 +1733,29 @@ body.light-mode .tracker-date-input {
 .tracker-stat-info small {
   color: var(--color-muted);
   font-size: 10px;
-}
-
-.tracker-stat-row > strong {
-  font-size: 15px;
-  font-weight: 600;
-}
-
-
-
-.tracker-stats-calendar {
-  
-}
-
-.tracker-stats-calendar-footer {
   display: flex;
-  justify-content: space-between;
-  margin-top: 12px;
-  color: var(--color-muted);
-  font-size: 11px;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
 }
 
-.tracker-stats-list {
-  gap: 4px;
-  display: grid;
+.tracker-monthly-chart-scroll {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-muted-dark) transparent;
+  padding-bottom: 8px;
 }
-
-/* MONTHLY CHART */
 
 .tracker-monthly-chart {
-  margin-top: 24px;
-  width: 100%;
-}
-
-.tracker-chart-bars {
   display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 7px;
-  height: 150px;
+  grid-auto-flow: column;
+  grid-auto-columns: 42px;
+  align-items: stretch;
+  gap: 6px;
+  width: max-content;
+  height: 155px;
 }
 
 .tracker-chart-column {
@@ -1735,9 +1767,9 @@ body.light-mode .tracker-date-input {
 }
 
 .tracker-chart-value {
+  height: 15px;
   font-size: 10px;
   color: var(--color-muted);
-  margin-bottom: 7px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -1751,41 +1783,28 @@ body.light-mode .tracker-date-input {
 }
 
 .tracker-chart-bar {
-  width: 100%;
-  max-width: 18px;
+  width: 18px;
+  max-width: 100%;
   min-height: 2px;
   border-radius: 4px 4px 2px 2px;
-  background: rgba(100, 216, 255, 0.28);
+  opacity: .8;
   transition: height .3s ease;
-}
-
-.tracker-chart-column.current .tracker-chart-bar {
-  background: var(--color-accent);
-}
-
-.tracker-chart-column.current .tracker-chart-value {
-  color: var(--color-accent);
 }
 
 .tracker-chart-month {
   font-size: 10px;
   color: var(--color-muted);
-  margin-top: 9px;
+  margin-top: 8px;
 }
 
-.tracker-chart-column.current .tracker-chart-month {
+.tracker-chart-year {
+  font-size: 9px;
   color: var(--color-text);
+  font-weight: 600;
+  margin-top: 3px;
 }
-
 
 /* TRACKER TRENDS */
-
-.tracker-stat-info small {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 7px;
-}
 
 .tracker-stat-trend {
   font-size: 10px;
@@ -1802,6 +1821,7 @@ body.light-mode .tracker-date-input {
 .tracker-stat-trend.neutral {
   color: var(--color-muted);
 }
+
 
 /* MOBILE */
 
