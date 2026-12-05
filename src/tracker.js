@@ -766,12 +766,10 @@ function renderStatsYearGrid() {
       background = colors[0];
     } else if (colors.length > 1) {
       const stops = colors.map((color, index) => {
-        const start = (index / colors.length) * 100;
-        const end = ((index + 1) / colors.length) * 100;
-
-        return `${color} ${start}%, ${color} ${end}%`;
+        const position = (index / (colors.length - 1)) * 100;
+        return `${color} ${position}%`;
       });
-
+    
       background = `linear-gradient(135deg, ${stops.join(", ")})`;
     }
 
