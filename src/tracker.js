@@ -861,122 +861,152 @@ function renderStatsCalendar(startDate) {
 // GRAFICO OCCORRENZE MENSILI
 // ======================================================
 
-function renderMonthlyChart(startDate) {
-  const firstMonth = new Date(
-    Number(startDate.slice(0, 4)),
-    Number(startDate.slice(5, 7)) - 1,
-    1
-  );
 
-  const lastMonth = new Date(
-    new Date().getFullYear(),
-    new Date().getMonth(),
-    1
-  );
+function renderMonthlyChart(startDate) {
+  const now = new Date();
+  const currentYear = now.getFullYear();
+  const currentMonth = now.getMonth();
+
+  if (!startDate || !trackers.length) {
+    return `<div class="tracker-chart-empty">No activity yet</div>`;
+  }
+
+  const [firstYear, firstMonth] = startDate.split("-").map(Number);
 
   const months = [];
+  const cursor = new Date(firstYear, firstMonth - 1, 1);
 
-  const cursor = new Date(firstMonth);
-
-  while (cursor <= lastMonth) {
+  while (
+    cursor.getFullYear() < currentYear ||
+    (cursor.getFullYear() === currentYear &&
+      cursor.getMonth() <= currentMonth)
+  ) {
     months.push({
-      key: `${cursor.getFullYear()}-${String(cursor.getMonth() + 1).padStart(2, "0")}`,
-      label: cursor.toLocaleDateString("en", { month: "short" }),
-      year: cursor.getFullYear()
+      year: cursor.getFullYear(),
+      month: cursor.getMonth(),
+      label: cursor.toLocaleDateString("en", {
+        month: "short",
+        year: "2-digit"
+      })
     });
 
     cursor.setMonth(cursor.getMonth() + 1);
   }
 
-  const counts = {};
+  // Conteggio mensile separato per ogni tracker
+  const monthlyData = months.map((month) => ({
+    ...month,
+    counts: trackers.map((tracker) => {
+      const days = occurrences[tracker.id] || new Set();
 
-  trackers.forEach((tracker) => {
-    counts[tracker.id] = {};
+      return [...days].filter((dateString) => {
+        const [year, entryMonth] = dateString.split("-").map(Number);
 
-    (occurrences[tracker.id] || new Set()).forEach((dateString) => {
-      const monthKey = dateString.slice(0, 7);
-
-      counts[tracker.id][monthKey] =
-        (counts[tracker.id][monthKey] || 0) + 1;
-    });
-  });
+        return (
+          year === month.year &&
+          entryMonth - 1 === month.month
+        );
+      }).length;
+    })
+  }));
 
   const maxCount = Math.max(
-    1,
-    ...trackers.flatMap((tracker) =>
-      months.map((month) => counts[tracker.id][month.key] || 0)
-    )
+    0,
+    ...monthlyData.flatMap((month) => month.counts)
   );
 
-  const groupWidth = Math.max(58, trackers.length * 12 + 16);
+  const step = Math.max(1, Math.ceil(maxCount / 4));
+  const axisMax = step * 4;
+
+  const gridLines = Array.from({ length: 5 }, (_, index) => {
+    const value = axisMax - index * step;
+    const position = index * 25;
+
+    return `
+      <div
+        class="tracker-chart-axis-label"
+        style="top: ${position}%"
+      >${value}</div>
+
+      <div
+        class="tracker-chart-gridline"
+        style="top: ${position}%"
+      ></div>
+    `;
+  }).join("");
+
+  const bars = monthlyData.map((month) => `
+    <div class="tracker-chart-month-group">
+      ${trackers.map((tracker, index) => {
+        const count = month.counts[index];
+        const height = (count / axisMax) * 100;
+        const color = tracker.color || COLORS[0];
+
+        const tooltip =
+          `${tracker.name || "Untitled tracker"} · ${month.label}: ${count}`;
+
+        return `
+          <div
+            class="tracker-chart-bar"
+            style="
+              height: ${height}%;
+              background-color: ${color};
+            "
+            title="${escapeHTML(tooltip)}"
+            aria-label="${escapeHTML(tooltip)}"
+          ></div>
+        `;
+      }).join("")}
+    </div>
+  `).join("");
+
+  const monthLabels = monthlyData.map((month) => `
+    <span class="tracker-chart-month">
+      ${month.label}
+    </span>
+  `).join("");
 
   const legend = trackers.map((tracker) => `
     <div class="tracker-chart-legend-item">
       <span
-        class="tracker-color-dot"
-        style="background:${tracker.color || COLORS[0]}"
+        class="tracker-chart-legend-dot"
+        style="background-color: ${tracker.color || COLORS[0]}"
       ></span>
       <span>${escapeHTML(tracker.name || "Untitled tracker")}</span>
     </div>
   `).join("");
 
-  const columns = months.map((month) => {
-    const bars = trackers.map((tracker) => {
-      const count = counts[tracker.id][month.key] || 0;
-      const height = count
-        ? Math.max((count / maxCount) * 100, 2)
-        : 0;
-
-      return `
-        <div
-          class="tracker-chart-bar"
-          style="
-            height:${height}%;
-            background:${tracker.color || COLORS[0]};
-          "
-          title="${escapeHTML(tracker.name || "Untitled tracker")}: ${count} · ${month.label} ${month.year}"
-        ></div>
-      `;
-    }).join("");
-
-    return `
-      <div
-        class="tracker-chart-column"
-        style="width:${groupWidth}px"
-      >
-        <div class="tracker-chart-bars">
-          ${bars}
-        </div>
-
-        <span class="tracker-chart-month">
-          ${month.label}
-        </span>
-
-        ${month.key.endsWith("-01") ? `
-          <span class="tracker-chart-year">
-            ${month.year}
-          </span>
-        ` : ""}
-      </div>
-    `;
-  }).join("");
-
   return `
-    <div class="tracker-monthly-chart-wrapper">
+    <div class="tracker-monthly-chart-scroll">
+      <div class="tracker-monthly-chart">
 
-      <div class="tracker-chart-legend">
-        ${legend}
-      </div>
+        <div class="tracker-chart-main">
 
-      <div class="tracker-monthly-chart-scroll">
-        <div
-          class="tracker-monthly-chart"
-          style="grid-auto-columns:${groupWidth}px"
-        >
-          ${columns}
+          <div class="tracker-chart-axis">
+            ${gridLines}
+          </div>
+
+          <div class="tracker-chart-plot">
+            ${Array.from({ length: 5 }, () => `
+              <div class="tracker-chart-gridline"></div>
+            `).join("")}
+
+            <div class="tracker-chart-bars">
+              ${bars}
+            </div>
+          </div>
+
         </div>
-      </div>
 
+        <div class="tracker-chart-months">
+          ${monthLabels}
+        </div>
+
+        <div class="tracker-chart-legend">
+          ${legend}
+        </div>
+
+      </div>
     </div>
   `;
 }
