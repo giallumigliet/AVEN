@@ -731,6 +731,7 @@ const addRoutineButton = document.getElementById("add-routine");
 const addBirthdayButton = document.getElementById("add-birthday");
 const addTodoButton = document.getElementById("add-todo");
 const addBackpackButton = document.getElementById("add-backpack");
+const addTrackerButton = document.getElementById("add-tracker");
 
 
 addToggle.addEventListener("click", () => {
@@ -769,6 +770,12 @@ addBackpackButton.addEventListener("click", () => {
 addTodoButton.addEventListener("click", () => {
   addPanel.classList.remove("open");
   openTodoModal();
+});
+
+
+addTrackerButton.addEventListener("click", () => {
+  addPanel.classList.remove("open");
+  openTrackerModal();
 });
 
 
