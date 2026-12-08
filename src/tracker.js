@@ -946,16 +946,18 @@ function renderMonthlyChart(startDate) {
           `${tracker.name || "Untitled tracker"} · ${month.label}: ${count}`;
 
         return `
-          <div
-            class="tracker-chart-bar"
-            style="
-              height: ${height}%;
-              background-color: ${color};
-            "
-            title="${escapeHTML(tooltip)}"
-            aria-label="${escapeHTML(tooltip)}"
-          ></div>
-        `;
+        <div
+          class="tracker-chart-bar"
+          style="
+            height: ${height}%;
+            background-color: ${color};
+          "
+          title="${escapeHTML(tooltip)}"
+          aria-label="${escapeHTML(tooltip)}"
+        >
+          ${count > 0 ? `<span class="tracker-chart-bar-value">${count}</span>` : ""}
+        </div>
+      `;
       }).join("")}
     </div>
   `).join("");
@@ -992,13 +994,6 @@ function renderMonthlyChart(startDate) {
           <div class="tracker-monthly-chart">
   
             <div class="tracker-chart-plot">
-  
-              ${Array.from({ length: 5 }, (_, index) => `
-                <div
-                  class="tracker-chart-gridline"
-                  style="top: ${index * 25}%"
-                ></div>
-              `).join("")}
   
               <div class="tracker-chart-bars">
                 ${bars}
