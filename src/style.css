@@ -1731,9 +1731,6 @@ body.light-mode .tracker-date-input {
   font-variant-numeric: tabular-nums;
 }
 
-.tracker-chart-axis-label:first-child {
-  transform: translateY(0);
-}
 
 .tracker-chart-axis-label:last-child {
   transform: translateY(-100%);
