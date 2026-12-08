@@ -1792,6 +1792,7 @@ body.light-mode .tracker-date-input {
 }
 
 .tracker-chart-bar {
+  position: relative;
   flex: 1;
   min-width: 4px;
   max-width: 18px;
@@ -1804,6 +1805,21 @@ body.light-mode .tracker-date-input {
 .tracker-chart-bar:hover {
   opacity: 1;
 }
+
+
+.tracker-chart-bar-value {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--color-text);
+  font-size: 9px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
 
 /* MONTH LABELS */
 
