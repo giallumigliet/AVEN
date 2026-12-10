@@ -932,7 +932,9 @@ function renderStatsCalendar(startDate) {
         class="tracker-stats-day ${completedTrackers.length ? "completed" : ""}"
         style="${style}"
         title="${escapeHTML(tooltip)}"
-      ></div>
+      >
+        <span>${date.getDate()}</span>
+      </div>
     `;
   }).join("");
 
