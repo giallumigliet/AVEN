@@ -1677,7 +1677,7 @@ body.light-mode .tracker-date-input {
 .tracker-stats-calendar-footer {
   display: flex;
   justify-content: flex-end;
-  margin-top: 12px;
+  margin-top: 6px;
   font-size: 10px;
   color: var(--color-muted);
 }
