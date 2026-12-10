@@ -1129,6 +1129,7 @@ function renderMonthlyChart(startDate) {
 // RENDER STATISTICHE
 // ======================================================
 
+
 function renderStats() {
   const startDate = getHistoryStartDate();
 
@@ -1156,17 +1157,10 @@ function renderStats() {
 
   // Mostra inizialmente l'anno corrente
   const calendarScroll = trackerList.querySelector(
-  ".tracker-stats-calendar-scroll"
+    ".tracker-stats-calendar-scroll"
   );
-  
+
   if (calendarScroll) {
-    calendarScroll.scrollLeft = calendarScroll.scrollWidth;
-  }
-
-    yearCards.forEach((yearCard) => {
-      yearCard.style.width = `${calendarScroll.clientWidth}px`;
-    });
-
     calendarScroll.scrollLeft = calendarScroll.scrollWidth;
   }
 
@@ -1180,16 +1174,3 @@ function renderStats() {
   }
 }
 
-// ======================================================
-// UTILITIES
-// ======================================================
-
-function escapeHTML(value) {
-  return String(value).replace(/[&<>"']/g, (character) => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#039;"
-  })[character]);
-}
