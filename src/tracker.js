@@ -813,49 +813,155 @@ function renderStatsYearGrid(year, startDate, endDate) {
 
 
 function renderStatsCalendar(startDate) {
-  const firstYear = Number(startDate.slice(0, 4));
-  const currentYear = new Date().getFullYear();
+  const [year, month] = startDate.split("-").map(Number);
 
-  const years = [];
+  // Partenza dalla domenica precedente al primo giorno del mese iniziale
+  const gridStart = new Date(year, month - 1, 1, 12);
+  gridStart.setDate(gridStart.getDate() - gridStart.getDay());
 
-  for (let year = firstYear; year <= currentYear; year++) {
-    const yearStart = `${year}-01-01`;
+  const gridEnd = new Date(`${today}T12:00:00`);
+  const dates = [];
 
-    const yearEnd = year === currentYear
-      ? today
-      : `${year}-12-31`;
+  const cursor = new Date(gridStart);
 
-    years.push(`
-      <div class="tracker-stats-year">
-        <div class="tracker-calendar">
+  while (cursor <= gridEnd) {
+    dates.push(new Date(cursor));
+    cursor.setDate(cursor.getDate() + 1);
+  }
 
-          <div class="tracker-months">
-            ${renderMonthLabels()}
-          </div>
+  const totalWeeks = Math.ceil(dates.length / 7);
 
-          <div class="tracker-grid">
-            ${renderStatsYearGrid(year, yearStart, yearEnd)}
-          </div>
+  const getWeekIndex = (date) => {
+    const dateUTC = Date.UTC(
+      date.getFullYear(),
+      date.getMonth(),
+      date.getDate()
+    );
+  
+    const startUTC = Date.UTC(
+      gridStart.getFullYear(),
+      gridStart.getMonth(),
+      gridStart.getDate()
+    );
+  
+    return Math.floor((dateUTC - startUTC) / (7 * 86400000));
+  };
 
+  // Raggruppa le occorrenze per giorno
+  const dailyCompletions = {};
+
+  trackers.forEach((tracker) => {
+    const days = occurrences[tracker.id] || new Set();
+
+    days.forEach((dateString) => {
+      if (!dailyCompletions[dateString]) {
+        dailyCompletions[dateString] = [];
+      }
+
+      dailyCompletions[dateString].push({
+        name: tracker.name || "Untitled tracker",
+        color: tracker.color || COLORS[0]
+      });
+    });
+  });
+
+  // Etichette dei mesi
+  const monthLabels = [];
+  const monthCursor = new Date(year, month - 1, 1, 12);
+
+  while (monthCursor <= gridEnd) {
+    const weekIndex = getWeekIndex(monthCursor);
+
+    monthLabels.push(`
+      <span
+        class="tracker-stats-month"
+        style="left: ${weekIndex * 17}px"
+      >
+        ${monthCursor.toLocaleDateString("en", {
+          month: "short"
+        })}
+        ${monthCursor.getMonth() === 0
+          ? `<span class="tracker-stats-year-label">${String(
+              monthCursor.getFullYear()
+            ).slice(-2)}</span>`
+          : ""}
+      </span>
+    `);
+
+    monthCursor.setMonth(monthCursor.getMonth() + 1);
+  }
+
+  // Celle del calendario
+  const daysHTML = dates.map((date) => {
+    const dateString = getLocalDateString(date);
+    const completedTrackers = dailyCompletions[dateString] || [];
+
+    const colors = [
+      ...new Set(completedTrackers.map((item) => item.color))
+    ];
+
+    let background = "";
+
+    if (colors.length === 1) {
+      background = colors[0];
+    } else if (colors.length > 1) {
+      const stops = colors.map((color, index) => {
+        const position = (index / colors.length) * 100;
+        return `${color} ${position}%`;
+      });
+
+      background = `linear-gradient(135deg, ${stops.join(", ")})`;
+    }
+
+    const weekIndex = getWeekIndex(date);
+    
+    const style = [
+      `grid-column: ${weekIndex + 1}`,
+      `grid-row: ${date.getDay() + 1}`,
+      background ? `background: ${background}` : ""
+    ].filter(Boolean).join(";");
+
+    const tooltip = completedTrackers.length
+      ? `${formatDate(dateString)}\n${completedTrackers
+          .map((item) => item.name)
+          .join(", ")}`
+      : formatDate(dateString);
+
+    return `
+      <div
+        class="tracker-stats-day ${completedTrackers.length ? "completed" : ""}"
+        style="${style}"
+        title="${escapeHTML(tooltip)}"
+      ></div>
+    `;
+  }).join("");
+
+  return `
+    <div class="tracker-stats-calendar-scroll">
+      <div class="tracker-stats-calendar-content">
+
+        <div
+          class="tracker-stats-months"
+          style="width: ${totalWeeks * 17}px"
+        >
+          ${monthLabels.join("")}
+        </div>
+
+        <div
+          class="tracker-stats-grid"
+          style="grid-template-columns: repeat(${totalWeeks}, 13px)"
+        >
+          ${daysHTML}
         </div>
 
         <div class="tracker-stats-calendar-footer">
           <span>All trackers</span>
-          <span>${year}</span>
         </div>
-      </div>
-    `);
-  }
 
-  return `
-    <div class="tracker-stats-calendar-scroll">
-      <div class="tracker-stats-calendar-years">
-        ${years.join("")}
       </div>
     </div>
   `;
 }
-
 
 // ======================================================
 // GRAFICO OCCORRENZE MENSILI
@@ -1050,13 +1156,12 @@ function renderStats() {
 
   // Mostra inizialmente l'anno corrente
   const calendarScroll = trackerList.querySelector(
-    ".tracker-stats-calendar-scroll"
+  ".tracker-stats-calendar-scroll"
   );
-
+  
   if (calendarScroll) {
-    const yearCards = calendarScroll.querySelectorAll(
-      ".tracker-stats-year"
-    );
+    calendarScroll.scrollLeft = calendarScroll.scrollWidth;
+  }
 
     yearCards.forEach((yearCard) => {
       yearCard.style.width = `${calendarScroll.clientWidth}px`;
