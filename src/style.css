@@ -1733,7 +1733,7 @@ body.light-mode .tracker-date-input {
 .tracker-stats-calendar-content {
   width: max-content;
   min-width: 100%;
-  padding: 8px 0 4px;
+  padding: 4px 0 4px;
 }
 
 .tracker-stats-months {
