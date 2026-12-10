@@ -1731,8 +1731,7 @@ body.light-mode .tracker-date-input {
 
 .tracker-stats-months {
   position: relative;
-  height: 25px;
-  margin-bottom: 8px;
+  height: 20px;
 }
 
 .tracker-stats-month {
