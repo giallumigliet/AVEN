@@ -2051,7 +2051,6 @@ body.light-mode .tracker-date-input {
 
 .tracker-monthly-chart-scroll {
   flex: 1 1 0;
-  width: 0;
   min-width: 0;
   overflow-x: auto;
   overflow-y: hidden;
