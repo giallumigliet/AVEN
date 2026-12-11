@@ -1905,9 +1905,9 @@ function renderSingleTrackerStats(tracker) {
           ? `
             <div class="tracker-stats-detail-section">
               <span class="tracker-stats-label">
-                AVERAGE ${escapeHTML(
+                ${escapeHTML(
                   (tracker.valueLabel || "VALUE").toUpperCase()
-                )} PER MONTH
+                )} OVER TIME
               </span>
 
               ${renderTrackerValueChart(tracker)}
