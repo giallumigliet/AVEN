@@ -2004,19 +2004,6 @@ function renderStats() {
           selectedTracker
             ? `
               <div class="tracker-stats-selected">
-                <div class="tracker-stats-selected-heading">
-                  <span
-                    class="tracker-stats-selected-dot"
-                    style="background-color: ${
-                      selectedTracker.color || COLORS[0]
-                    }"
-                  ></span>
-
-                  <h3>${escapeHTML(
-                    selectedTracker.name || "Untitled tracker"
-                  )}</h3>
-                </div>
-
                 ${renderSingleTrackerStats(selectedTracker)}
               </div>
             `
