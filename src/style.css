@@ -1645,11 +1645,14 @@ body.light-mode .tracker-date-input {
   display: flex;
   align-items: stretch;
   justify-content: stretch;
-  border: 1px solid var(--tracker-color);
+  border: 1px solid var(--tracker-border);
   border-radius: 11px;
   background: var(--color-card);
   cursor: default;
   transform-origin: top right;
+}
+
+.tracker-check-button.editor-open.animate-open {
   animation: tracker-check-expand .22s ease forwards;
 }
 
