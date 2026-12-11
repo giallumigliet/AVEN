@@ -1674,24 +1674,31 @@ function renderTrackerValueChart(tracker) {
     />
   `;
 
-  const circles = points.map(point => {
-    const [year, month, day] = point.date.split("-");
-    const formattedDate = `${day}/${month}/${year}`;
-
-    const tooltip =
-      `${formattedDate}: ${point.value} ${tracker.valueUnit || ""}`;
-
-    return `
-      <circle
-        cx="${point.x}"
-        cy="${point.y}"
-        r="3.5"
-        fill="${tracker.color || COLORS[0]}"
-      >
-        <title>${escapeHTML(tooltip)}</title>
-      </circle>
-    `;
-  }).join("");
+    const circles = points.map(point => {
+      const [year, month, day] = point.date.split("-");
+      const formattedDate = `${day}/${month}/${year}`;
+  
+      const tooltip =
+        `${formattedDate}: ${point.value} ${tracker.valueUnit || ""}`;
+  
+      return `
+        <circle
+          cx="${point.x}"
+          cy="${point.y}"
+          r="3.5"
+          fill="${tracker.color || COLORS[0]}"
+        >
+          <title>${escapeHTML(tooltip)}</title>
+        </circle>
+  
+        <text
+          x="${point.x}"
+          y="${point.y - 9}"
+          text-anchor="middle"
+          class="tracker-value-chart-value"
+        >${escapeHTML(String(point.value))}</text>
+      `;
+    }).join("");
 
   // Mostra le date in modo alternato per evitare sovrapposizioni.
   const labels = points.map((point, index) => {
