@@ -1602,12 +1602,25 @@ function getTrackerStatsMonths(trackerId, useValues = false) {
 // ======================================================
 // GRAFICO VALORI NUMERICI
 // ======================================================
-
 function renderTrackerValueChart(tracker) {
-  const months = getTrackerStatsMonths(tracker.id, true);
   const trackerEntries = entries[tracker.id] || {};
 
-  if (!months.length) {
+  const recordedValues = Object.entries(trackerEntries)
+    .filter(([date, entry]) => {
+      return (
+        entry.value !== null &&
+        entry.value !== undefined &&
+        entry.value !== "" &&
+        Number.isFinite(Number(entry.value))
+      );
+    })
+    .map(([date, entry]) => ({
+      date,
+      value: Number(entry.value)
+    }))
+    .sort((a, b) => a.date.localeCompare(b.date));
+
+  if (!recordedValues.length) {
     return `
       <div class="tracker-chart-empty">
         No numeric values recorded yet.
@@ -1615,39 +1628,13 @@ function renderTrackerValueChart(tracker) {
     `;
   }
 
-  const monthlyData = months.map((month) => {
-    const values = Object.entries(trackerEntries)
-      .filter(([date, entry]) => {
-        return (
-          date.startsWith(month.key) &&
-          entry.value !== null &&
-          entry.value !== undefined &&
-          entry.value !== "" &&
-          Number.isFinite(Number(entry.value))
-        );
-      })
-      .map(([, entry]) => Number(entry.value));
-
-    const average = values.length
-      ? values.reduce((sum, value) => sum + value, 0) / values.length
-      : null;
-
-    return {
-      ...month,
-      average,
-      count: values.length
-    };
-  });
-
-  const availableValues = monthlyData
-    .filter((month) => month.average !== null)
-    .map((month) => month.average);
+  const availableValues = recordedValues.map(item => item.value);
 
   const minValue = Math.min(...availableValues);
   const maxValue = Math.max(...availableValues);
   const range = maxValue - minValue || 1;
 
-  const width = Math.max(320, monthlyData.length * 52);
+  const width = Math.max(320, recordedValues.length * 52);
   const height = 150;
   const left = 20;
   const right = 20;
@@ -1655,64 +1642,44 @@ function renderTrackerValueChart(tracker) {
   const bottom = 28;
   const plotHeight = height - top - bottom;
 
-  const points = monthlyData.map((month, index) => {
-    if (month.average === null) return null;
+  const points = recordedValues.map((item, index) => {
+    const x = recordedValues.length === 1
+      ? width / 2
+      : left + index * ((width - left - right) / (recordedValues.length - 1));
 
-    const x = left + index * 52;
     const y = top + (
-      (maxValue - month.average) / range
+      (maxValue - item.value) / range
     ) * plotHeight;
 
     return {
       x,
       y,
-      value: month.average,
-      count: month.count,
-      label: month.label
+      value: item.value,
+      date: item.date
     };
   });
 
-  // Crea segmenti separati: i mesi senza valori
-  // non vengono collegati attraverso un'interruzione.
-  const segments = [];
-  let currentSegment = [];
+  const coordinates = points
+    .map(point => `${point.x},${point.y}`)
+    .join(" ");
 
-  points.forEach((point) => {
-    if (point) {
-      currentSegment.push(point);
-    } else if (currentSegment.length) {
-      segments.push(currentSegment);
-      currentSegment = [];
-    }
-  });
+  const line = `
+    <polyline
+      points="${coordinates}"
+      fill="none"
+      stroke="${tracker.color || COLORS[0]}"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+  `;
 
-  if (currentSegment.length) {
-    segments.push(currentSegment);
-  }
-
-  const lines = segments.map((segment) => {
-    const coordinates = segment
-      .map((point) => `${point.x},${point.y}`)
-      .join(" ");
-
-    return `
-      <polyline
-        points="${coordinates}"
-        fill="none"
-        stroke="${tracker.color || COLORS[0]}"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      />
-    `;
-  }).join("");
-
-  const circles = points.map((point) => {
-    if (!point) return "";
+  const circles = points.map(point => {
+    const [year, month, day] = point.date.split("-");
+    const formattedDate = `${day}/${month}/${year}`;
 
     const tooltip =
-      `${point.label}: ${point.value.toFixed(2)} ` +
-      `${tracker.valueUnit || ""} · ${point.count} entries`;
+      `${formattedDate}: ${point.value} ${tracker.valueUnit || ""}`;
 
     return `
       <circle
@@ -1726,14 +1693,28 @@ function renderTrackerValueChart(tracker) {
     `;
   }).join("");
 
-  const labels = monthlyData.map((month, index) => `
-    <text
-      x="${left + index * 52}"
-      y="${height - 5}"
-      text-anchor="middle"
-      class="tracker-value-chart-label"
-    >${escapeHTML(month.label)}</text>
-  `).join("");
+  // Mostra le date in modo alternato per evitare sovrapposizioni.
+  const labels = points.map((point, index) => {
+    if (
+      points.length > 12 &&
+      index % Math.ceil(points.length / 8) !== 0 &&
+      index !== points.length - 1
+    ) {
+      return "";
+    }
+
+    const [, month, day] = point.date.split("-");
+    const label = `${day}/${month}`;
+
+    return `
+      <text
+        x="${point.x}"
+        y="${height - 5}"
+        text-anchor="middle"
+        class="tracker-value-chart-label"
+      >${label}</text>
+    `;
+  }).join("");
 
   return `
     <div class="tracker-value-chart-scroll">
@@ -1743,7 +1724,7 @@ function renderTrackerValueChart(tracker) {
         width="${width}"
         height="${height}"
         role="img"
-        aria-label="Monthly average values"
+        aria-label="Recorded numeric values over time"
       >
         <line
           x1="${left}"
@@ -1769,7 +1750,7 @@ function renderTrackerValueChart(tracker) {
           class="tracker-value-chart-gridline"
         />
 
-        ${lines}
+        ${line}
         ${circles}
         ${labels}
       </svg>
