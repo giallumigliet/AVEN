@@ -2069,10 +2069,12 @@ body.light-mode .tracker-date-input {
 }
 
 .tracker-chart-plot {
-  padding-top: 16px;
   position: relative;
   flex: 0 0 165px;
   height: 165px;
+  padding-top: 16px;
+  box-sizing: border-box;
+  overflow: visible;
 }
 
 .tracker-chart-gridline {
@@ -2085,9 +2087,10 @@ body.light-mode .tracker-date-input {
 
 .tracker-chart-bars {
   position: absolute;
-  inset: 0;
+  inset: 16px 0 0;
   display: flex;
   align-items: stretch;
+  overflow: visible;
 }
 
 .tracker-chart-month-group {
@@ -2130,6 +2133,7 @@ body.light-mode .tracker-date-input {
   line-height: 1;
   white-space: nowrap;
   pointer-events: none;
+  z-index: 2;
 }
 
 
