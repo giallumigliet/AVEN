@@ -64,6 +64,7 @@ let entryEditor = null;
 let entryDraft = null;
 
 let animateEntryEditor = false;
+let selectedStatsTrackerId = null;
 let showingStats = false;
 let isLoading = false;
 let editingTrackerId = null;
@@ -680,6 +681,15 @@ function handleDateChange(event) {
 }
 
 async function handleTrackerClick(event) {
+  // Selezione tracker nelle statistiche
+  const statsTrackerButton = event.target.closest("[data-stats-tracker]");
+
+  if (statsTrackerButton) {
+    selectedStatsTrackerId = statsTrackerButton.dataset.statsTracker;
+    renderStats();
+    return;
+  }
+  
   // Click sul calendario: seleziona la data
   const dayButton = event.target.closest("[data-calendar-date]");
 
@@ -1507,13 +1517,442 @@ function renderMonthlyChart(startDate) {
 }
 
 
+
+
+function getTrackerStatsMonths(trackerId, useValues = false) {
+  const trackerEntries = entries[trackerId] || {};
+
+  const dates = Object.entries(trackerEntries)
+    .filter(([, entry]) => {
+      if (!useValues) return true;
+
+      return (
+        entry.value !== null &&
+        entry.value !== undefined &&
+        entry.value !== "" &&
+        Number.isFinite(Number(entry.value))
+      );
+    })
+    .map(([date]) => date)
+    .sort();
+
+  if (!dates.length) return [];
+
+  const [firstYear, firstMonth] = dates[0].split("-").map(Number);
+  const now = new Date();
+
+  const months = [];
+  const cursor = new Date(firstYear, firstMonth - 1, 1);
+
+  while (
+    cursor.getFullYear() < now.getFullYear() ||
+    (
+      cursor.getFullYear() === now.getFullYear() &&
+      cursor.getMonth() <= now.getMonth()
+    )
+  ) {
+    months.push({
+      year: cursor.getFullYear(),
+      month: cursor.getMonth(),
+      key: `${cursor.getFullYear()}-${String(
+        cursor.getMonth() + 1
+      ).padStart(2, "0")}`,
+      label: cursor.toLocaleDateString("en", {
+        month: "short",
+        year: "2-digit"
+      })
+    });
+
+    cursor.setMonth(cursor.getMonth() + 1);
+  }
+
+  return months;
+}
+
+
+// ======================================================
+// GRAFICO VALORI NUMERICI
+// ======================================================
+
+function renderTrackerValueChart(tracker) {
+  const months = getTrackerStatsMonths(tracker.id, true);
+  const trackerEntries = entries[tracker.id] || {};
+
+  if (!months.length) {
+    return `
+      <div class="tracker-chart-empty">
+        No numeric values recorded yet.
+      </div>
+    `;
+  }
+
+  const monthlyData = months.map((month) => {
+    const values = Object.entries(trackerEntries)
+      .filter(([date, entry]) => {
+        return (
+          date.startsWith(month.key) &&
+          entry.value !== null &&
+          entry.value !== undefined &&
+          entry.value !== "" &&
+          Number.isFinite(Number(entry.value))
+        );
+      })
+      .map(([, entry]) => Number(entry.value));
+
+    const average = values.length
+      ? values.reduce((sum, value) => sum + value, 0) / values.length
+      : null;
+
+    return {
+      ...month,
+      average,
+      count: values.length
+    };
+  });
+
+  const availableValues = monthlyData
+    .filter((month) => month.average !== null)
+    .map((month) => month.average);
+
+  const minValue = Math.min(...availableValues);
+  const maxValue = Math.max(...availableValues);
+  const range = maxValue - minValue || 1;
+
+  const width = Math.max(320, monthlyData.length * 52);
+  const height = 150;
+  const left = 20;
+  const right = 20;
+  const top = 18;
+  const bottom = 28;
+  const plotHeight = height - top - bottom;
+
+  const points = monthlyData.map((month, index) => {
+    if (month.average === null) return null;
+
+    const x = left + index * 52;
+    const y = top + (
+      (maxValue - month.average) / range
+    ) * plotHeight;
+
+    return {
+      x,
+      y,
+      value: month.average,
+      count: month.count,
+      label: month.label
+    };
+  });
+
+  // Crea segmenti separati: i mesi senza valori
+  // non vengono collegati attraverso un'interruzione.
+  const segments = [];
+  let currentSegment = [];
+
+  points.forEach((point) => {
+    if (point) {
+      currentSegment.push(point);
+    } else if (currentSegment.length) {
+      segments.push(currentSegment);
+      currentSegment = [];
+    }
+  });
+
+  if (currentSegment.length) {
+    segments.push(currentSegment);
+  }
+
+  const lines = segments.map((segment) => {
+    const coordinates = segment
+      .map((point) => `${point.x},${point.y}`)
+      .join(" ");
+
+    return `
+      <polyline
+        points="${coordinates}"
+        fill="none"
+        stroke="${tracker.color || COLORS[0]}"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    `;
+  }).join("");
+
+  const circles = points.map((point) => {
+    if (!point) return "";
+
+    const tooltip =
+      `${point.label}: ${point.value.toFixed(2)} ` +
+      `${tracker.valueUnit || ""} · ${point.count} entries`;
+
+    return `
+      <circle
+        cx="${point.x}"
+        cy="${point.y}"
+        r="3.5"
+        fill="${tracker.color || COLORS[0]}"
+      >
+        <title>${escapeHTML(tooltip)}</title>
+      </circle>
+    `;
+  }).join("");
+
+  const labels = monthlyData.map((month, index) => `
+    <text
+      x="${left + index * 52}"
+      y="${height - 5}"
+      text-anchor="middle"
+      class="tracker-value-chart-label"
+    >${escapeHTML(month.label)}</text>
+  `).join("");
+
+  return `
+    <div class="tracker-value-chart-scroll">
+      <svg
+        class="tracker-value-chart"
+        viewBox="0 0 ${width} ${height}"
+        width="${width}"
+        height="${height}"
+        role="img"
+        aria-label="Monthly average values"
+      >
+        <line
+          x1="${left}"
+          y1="${top}"
+          x2="${width - right}"
+          y2="${top}"
+          class="tracker-value-chart-gridline"
+        />
+
+        <line
+          x1="${left}"
+          y1="${top + plotHeight / 2}"
+          x2="${width - right}"
+          y2="${top + plotHeight / 2}"
+          class="tracker-value-chart-gridline"
+        />
+
+        <line
+          x1="${left}"
+          y1="${top + plotHeight}"
+          x2="${width - right}"
+          y2="${top + plotHeight}"
+          class="tracker-value-chart-gridline"
+        />
+
+        ${lines}
+        ${circles}
+        ${labels}
+      </svg>
+    </div>
+  `;
+}
+
+
+// ======================================================
+// GRAFICO TAG
+// ======================================================
+
+function renderTrackerTagsChart(tracker) {
+  const months = getTrackerStatsMonths(tracker.id);
+  const trackerEntries = entries[tracker.id] || {};
+  const tags = Array.isArray(tracker.tags) ? tracker.tags : [];
+
+  if (!tags.length || !months.length) {
+    return `
+      <div class="tracker-chart-empty">
+        No tag activity recorded yet.
+      </div>
+    `;
+  }
+
+  const monthlyData = months.map((month) => {
+    const counts = tags.map((tag) => {
+      return Object.entries(trackerEntries).filter(
+        ([date, entry]) => (
+          date.startsWith(month.key) &&
+          Array.isArray(entry.tags) &&
+          entry.tags.includes(tag)
+        )
+      ).length;
+    });
+
+    return {
+      ...month,
+      counts
+    };
+  });
+
+  const maxCount = Math.max(
+    1,
+    ...monthlyData.flatMap((month) => month.counts)
+  );
+
+  const bars = monthlyData.map((month) => `
+    <div class="tracker-chart-month-group">
+      ${tags.map((tag, index) => {
+        const count = month.counts[index];
+        const height = (count / maxCount) * 100;
+
+        const tooltip = `${tag} · ${month.label}: ${count}`;
+
+        return `
+          <div
+            class="tracker-chart-bar"
+            style="
+              height: ${count ? Math.max(height, 2) : 0}%;
+              background-color: ${tracker.color || COLORS[0]};
+              opacity: ${count ? 0.45 + (index / Math.max(tags.length, 1)) * 0.55 : 0};
+            "
+            title="${escapeHTML(tooltip)}"
+          >
+            ${
+              count
+                ? `<span class="tracker-chart-bar-value">${count}</span>`
+                : ""
+            }
+          </div>
+        `;
+      }).join("")}
+    </div>
+  `).join("");
+
+  const monthLabels = monthlyData.map((month) => `
+    <span class="tracker-chart-month">
+      ${escapeHTML(month.label)}
+    </span>
+  `).join("");
+
+  const legend = tags.map((tag, index) => `
+    <div class="tracker-chart-legend-item">
+      <span
+        class="tracker-chart-legend-dot"
+        style="
+          background-color: ${tracker.color || COLORS[0]};
+          opacity: ${0.45 + (index / Math.max(tags.length, 1)) * 0.55};
+        "
+      ></span>
+      <span>${escapeHTML(tag)}</span>
+    </div>
+  `).join("");
+
+  return `
+    <div class="tracker-monthly-chart-wrapper">
+      <div class="tracker-monthly-chart-scroll">
+        <div class="tracker-monthly-chart">
+          <div class="tracker-chart-plot">
+            <div class="tracker-chart-bars">
+              ${bars}
+            </div>
+          </div>
+
+          <div class="tracker-chart-months">
+            ${monthLabels}
+          </div>
+        </div>
+      </div>
+
+      <div class="tracker-chart-legend">
+        ${legend}
+      </div>
+    </div>
+  `;
+}
+
+
+// ======================================================
+// STATISTICHE SINGOLO TRACKER
+// ======================================================
+
+function renderSingleTrackerStats(tracker) {
+  const hasValues = tracker.valueEnabled === true;
+  const hasTags = (
+    tracker.tagsEnabled === true &&
+    Array.isArray(tracker.tags) &&
+    tracker.tags.length > 0
+  );
+
+  if (!hasValues && !hasTags) {
+    return `
+      <div class="tracker-stats-detail-empty">
+        No additional statistics available for this tracker.
+      </div>
+    `;
+  }
+
+  return `
+    <div class="tracker-stats-detail">
+
+      ${
+        hasValues
+          ? `
+            <div class="tracker-stats-detail-section">
+              <span class="tracker-stats-label">
+                AVERAGE ${escapeHTML(
+                  (tracker.valueLabel || "VALUE").toUpperCase()
+                )} PER MONTH
+              </span>
+
+              ${renderTrackerValueChart(tracker)}
+            </div>
+          `
+          : ""
+      }
+
+      ${
+        hasTags
+          ? `
+            <div class="tracker-stats-detail-section">
+              <span class="tracker-stats-label">
+                TAG ACTIVITY
+              </span>
+
+              ${renderTrackerTagsChart(tracker)}
+            </div>
+          `
+          : ""
+      }
+
+    </div>
+  `;
+}
+
+
+
+
 // ======================================================
 // RENDER STATISTICHE
 // ======================================================
 
-
 function renderStats() {
   const startDate = getHistoryStartDate();
+
+  if (
+    !trackers.some((tracker) => tracker.id === selectedStatsTrackerId)
+  ) {
+    selectedStatsTrackerId = trackers[0]?.id || null;
+  }
+
+  const selectedTracker = trackers.find(
+    (tracker) => tracker.id === selectedStatsTrackerId
+  );
+
+  const trackerButtons = trackers.map((tracker) => `
+    <button
+      type="button"
+      class="tracker-stats-tab ${
+        tracker.id === selectedStatsTrackerId ? "active" : ""
+      }"
+      data-stats-tracker="${tracker.id}"
+      aria-pressed="${tracker.id === selectedStatsTrackerId}"
+    >
+      <span
+        class="tracker-stats-tab-dot"
+        style="background-color: ${tracker.color || COLORS[0]}"
+      ></span>
+      ${escapeHTML(tracker.name || "Untitled tracker")}
+    </button>
+  `).join("");
 
   trackerList.innerHTML = `
     <div class="tracker-stats">
@@ -1534,10 +1973,44 @@ function renderStats() {
 
       </div>
 
+      <div class="tracker-stats-trackers">
+
+        <span class="tracker-stats-label">
+          TRACKER STATISTICS
+        </span>
+
+        <div class="tracker-stats-tabs">
+          ${trackerButtons}
+        </div>
+
+        ${
+          selectedTracker
+            ? `
+              <div class="tracker-stats-selected">
+                <div class="tracker-stats-selected-heading">
+                  <span
+                    class="tracker-stats-selected-dot"
+                    style="background-color: ${
+                      selectedTracker.color || COLORS[0]
+                    }"
+                  ></span>
+
+                  <h3>${escapeHTML(
+                    selectedTracker.name || "Untitled tracker"
+                  )}</h3>
+                </div>
+
+                ${renderSingleTrackerStats(selectedTracker)}
+              </div>
+            `
+            : ""
+        }
+
+      </div>
+
     </div>
   `;
 
-  // Mostra inizialmente l'anno corrente
   const calendarScroll = trackerList.querySelector(
     ".tracker-stats-calendar-scroll"
   );
@@ -1546,13 +2019,20 @@ function renderStats() {
     calendarScroll.scrollLeft = calendarScroll.scrollWidth;
   }
 
-  // Mostra inizialmente i mesi più recenti
   const chartScroll = trackerList.querySelector(
     ".tracker-monthly-chart-scroll"
   );
 
   if (chartScroll) {
     chartScroll.scrollLeft = chartScroll.scrollWidth;
+  }
+
+  const valueChartScroll = trackerList.querySelector(
+    ".tracker-value-chart-scroll"
+  );
+
+  if (valueChartScroll) {
+    valueChartScroll.scrollLeft = valueChartScroll.scrollWidth;
   }
 }
 
