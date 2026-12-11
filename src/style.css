@@ -1892,7 +1892,7 @@ body.light-mode .tracker-date-input {
   overflow-y: hidden;
   scrollbar-width: thin;
   scrollbar-color: var(--color-muted-dark) transparent;
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
 }
 
 
