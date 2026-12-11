@@ -1567,8 +1567,7 @@ body.light-mode .tracker-date-input {
 }
 
 .tracker-entry-tag.selected {
-  border-color: var(--tracker-color);
-  background: var(--color-accent-soft);
+  background: var(--tracker-color);
   color: var(--color-text);
 }
 
