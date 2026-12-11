@@ -510,6 +510,7 @@ function renderEntryEditor(tracker) {
 
 
 
+
 function renderTrackerCard(tracker) {
   const color = tracker.color || COLORS[0];
   const selectedDate = selectedDates[tracker.id] || today;
@@ -525,7 +526,7 @@ function renderTrackerCard(tracker) {
 
   return `
     <article
-      class="tracker-card"
+      class="tracker-card ${editorOpen ? "entry-editor-open" : ""}"
       data-tracker-id="${tracker.id}"
       style="--tracker-color: ${color}"
     >
@@ -546,25 +547,24 @@ function renderTrackerCard(tracker) {
             aria-label="Select date"
           >
 
-          <button
-            type="button"
-            class="tracker-check-button ${completed ? "completed" : ""}"
+          <div
+            class="tracker-check-button ${completed ? "completed" : ""} ${editorOpen ? "editor-open" : ""}"
             data-check-tracker="${tracker.id}"
+            role="button"
+            tabindex="${editorOpen ? "-1" : "0"}"
             aria-label="${completed ? "Remove completion" : "Mark as completed"}"
             title="${completed ? "Completed" : "Mark as completed"}"
-          >${completed ? "✓" : "✓"}</button>
-
+          >
+            ${
+              editorOpen
+                ? renderEntryEditor(tracker)
+                : "✓"
+            }
+          </div>
         </div>
       </div>
 
-      ${
-        editorOpen
-          ? renderEntryEditor(tracker)
-          : ""
-      }
-
       <div class="tracker-calendar">
-
         <div class="tracker-months">
           ${renderMonthLabels()}
         </div>
@@ -572,7 +572,6 @@ function renderTrackerCard(tracker) {
         <div class="tracker-grid">
           ${renderYearGrid(tracker.id, days, color)}
         </div>
-
       </div>
 
       <div class="tracker-card-footer">
@@ -687,6 +686,8 @@ async function handleTrackerClick(event) {
     const dateString = dayButton.dataset.calendarDate;
 
     selectedDates[trackerId] = dateString;
+    entryEditor = null;
+    entryDraft = null;
     renderTrackers();
     return;
   }
@@ -743,6 +744,12 @@ async function handleTrackerClick(event) {
   
   if (checkButton) {
     const trackerId = checkButton.dataset.checkTracker;
+    // Se il click avviene dentro l'editor,
+    // non trattarlo come un nuovo click sulla spunta.
+    if (event.target.closest(".tracker-entry-editor")) {
+      return;
+    }
+    
     const tracker = trackers.find(
       (item) => item.id === trackerId
     );
