@@ -1855,7 +1855,7 @@ function renderTrackerTagsChart(tracker) {
 
   return `
     <div class="tracker-monthly-chart-wrapper">
-      <div class="tracker-monthly-chart-scroll">
+      <div class="tracker-tag-chart-scroll">
         <div class="tracker-monthly-chart">
           <div class="tracker-chart-plot">
             <div class="tracker-chart-bars">
