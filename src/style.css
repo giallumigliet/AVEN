@@ -2202,6 +2202,9 @@ body.light-mode .tracker-date-input {
   }
 }
 
+.tracker-chart-month-group {
+  flex-shrink: 0;
+}
 
 
 /* SINGLE TRACKER STATS */
