@@ -1042,6 +1042,70 @@
                 class="tracker-color-input"
               >
             </div>
+
+            <!-- NUMERIC VALUE -->
+            <div class="tracker-option">
+              <label class="tracker-option-toggle">
+                <input
+                  type="checkbox"
+                  id="tracker-value-enabled"
+                >
+                <span>Enable numeric value</span>
+              </label>
+            
+              <div class="tracker-option-fields" id="tracker-value-fields" hidden>
+                <div class="tracker-field">
+                  <label for="tracker-value-label">Value name</label>
+                  <input
+                    id="tracker-value-label"
+                    class="routine-input"
+                    type="text"
+                    maxlength="30"
+                    placeholder="Es. Distance, Duration..."
+                    autocomplete="off"
+                  >
+                </div>
+            
+                <div class="tracker-field">
+                  <label for="tracker-value-unit">Unit</label>
+                  <input
+                    id="tracker-value-unit"
+                    class="routine-input"
+                    type="text"
+                    maxlength="12"
+                    placeholder="Es. km, min, kg..."
+                    autocomplete="off"
+                  >
+                </div>
+              </div>
+            </div>
+            
+            <!-- TAGS -->
+            <div class="tracker-option">
+              <label class="tracker-option-toggle">
+                <input
+                  type="checkbox"
+                  id="tracker-tags-enabled"
+                >
+                <span>Enable tags</span>
+              </label>
+            
+              <div class="tracker-option-fields" id="tracker-tags-fields" hidden>
+                <div class="tracker-field">
+                  <label for="tracker-tags-list">Available tags</label>
+                  <input
+                    id="tracker-tags-list"
+                    class="routine-input"
+                    type="text"
+                    placeholder="UPPER, LEG, FULL..."
+                    autocomplete="off"
+                  >
+                  <span class="tracker-field-hint">
+                    Separate tags with commas.
+                  </span>
+                </div>
+              </div>
+            </div>
           
             <div class="tracker-actions">
               <button
