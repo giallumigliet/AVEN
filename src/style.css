@@ -2049,7 +2049,8 @@ body.light-mode .tracker-date-input {
 
 /* SCROLLABLE PLOT */
 
-.tracker-monthly-chart-scroll {
+.tracker-monthly-chart-scroll,
+.tracker-tag-chart-scroll {
   flex: 1 1 0;
   min-width: 0;
   overflow-x: auto;
