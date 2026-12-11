@@ -1646,7 +1646,7 @@ body.light-mode .tracker-date-input {
   align-items: stretch;
   justify-content: stretch;
   border: 1px solid var(--tracker-color);
-  border-radius: 10px;
+  border-radius: 11px;
   background: var(--color-card);
   cursor: default;
   transform-origin: top right;
