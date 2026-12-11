@@ -1406,6 +1406,7 @@ body.light-mode .connect-calendar-button:hover {
   border: 1px solid var(--color-card-border);
   border-radius: 18px;
   background: var(--color-card);
+  position: relative;
 }
 
 .tracker-card-top {
@@ -1608,6 +1609,81 @@ body.light-mode .tracker-date-input {
 
 .tracker-entry-confirm:hover {
   opacity: .85;
+}
+
+
+
+.tracker-card.entry-editor-open {
+  min-height: 190px;
+}
+
+/* Nasconde il contenuto normale della card */
+.tracker-card.entry-editor-open .tracker-card-title,
+.tracker-card.entry-editor-open .tracker-date-input,
+.tracker-card.entry-editor-open .tracker-calendar,
+.tracker-card.entry-editor-open .tracker-card-footer {
+  display: none;
+}
+
+/* Rende il pulsante indipendente dal layout dei controlli */
+.tracker-card.entry-editor-open .tracker-card-top,
+.tracker-card.entry-editor-open .tracker-card-controls {
+  position: static;
+  display: contents;
+}
+
+/* Il pulsante si espande fino a coprire la card */
+.tracker-check-button.editor-open {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+
+  width: 100%;
+  height: 100%;
+  min-height: 190px;
+  margin: 0;
+  padding: 16px;
+
+  display: flex;
+  align-items: stretch;
+  justify-content: stretch;
+
+  border: 1px solid var(--tracker-color);
+  border-radius: inherit;
+  background: var(--color-card);
+
+  cursor: default;
+  transform-origin: top right;
+  animation: tracker-check-expand .22s ease forwards;
+}
+
+@keyframes tracker-check-expand {
+  from {
+    opacity: .5;
+    transform: scale(.08);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Editor interno al pulsante */
+.tracker-check-button.editor-open .tracker-entry-editor {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+  padding: 0;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  animation: none;
 }
 
 
