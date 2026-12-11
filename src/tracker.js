@@ -39,6 +39,17 @@ const nameInput = document.getElementById("tracker-name");
 const colorInput = document.getElementById("tracker-color");
 const deleteTrackerButton = document.getElementById("delete-tracker");
 
+// NUMERIC VALUE
+const valueEnabledInput = document.getElementById("tracker-value-enabled");
+const valueFields = document.getElementById("tracker-value-fields");
+const valueLabelInput = document.getElementById("tracker-value-label");
+const valueUnitInput = document.getElementById("tracker-value-unit");
+
+// TAGS
+const tagsEnabledInput = document.getElementById("tracker-tags-enabled");
+const tagsFields = document.getElementById("tracker-tags-fields");
+const tagsListInput = document.getElementById("tracker-tags-list");
+
 // ======================================================
 // STATO
 // ======================================================
@@ -46,7 +57,12 @@ const deleteTrackerButton = document.getElementById("delete-tracker");
 let currentUser = null;
 let trackers = [];
 let occurrences = {};
+let entries = {};
 let selectedDates = {};
+
+let entryEditor = null;
+let entryDraft = null;
+
 let showingStats = false;
 let isLoading = false;
 let editingTrackerId = null;
@@ -149,6 +165,14 @@ export function initTracker() {
 
   trackerForm.addEventListener("submit", createTracker);
 
+  valueEnabledInput?.addEventListener("change", () => {
+    valueFields.hidden = !valueEnabledInput.checked;
+  });
+  
+  tagsEnabledInput?.addEventListener("change", () => {
+    tagsFields.hidden = !tagsEnabledInput.checked;
+  });
+
   // DELETE TRACKER
   deleteTrackerButton?.addEventListener("click", deleteTracker);
 
@@ -161,6 +185,7 @@ export function initTracker() {
 
   trackerList.addEventListener("change", handleDateChange);
   trackerList.addEventListener("click", handleTrackerClick);
+  trackerList.addEventListener("input", handleEntryEditorInput);
 }
 
 
@@ -197,6 +222,9 @@ export function openTrackerModal() {
   editingTrackerId = null;
   trackerForm.reset();
 
+  if (valueFields) valueFields.hidden = true;
+  if (tagsFields) tagsFields.hidden = true;
+
   if (colorInput) colorInput.value = COLORS[0];
 
   if (trackerPreview) {
@@ -229,6 +257,26 @@ function openEditTrackerModal(trackerId) {
 
   nameInput.value = tracker.name || "";
   colorInput.value = tracker.color || COLORS[0];
+
+  // NUMERIC VALUE
+  const valueEnabled = tracker.valueEnabled === true;
+  
+  valueEnabledInput.checked = valueEnabled;
+  valueFields.hidden = !valueEnabled;
+  
+  valueLabelInput.value = tracker.valueLabel || "";
+  valueUnitInput.value = tracker.valueUnit || "";
+  
+  // TAGS
+  const tagsEnabled = tracker.tagsEnabled === true;
+  
+  tagsEnabledInput.checked = tagsEnabled;
+  tagsFields.hidden = !tagsEnabled;
+  
+  tagsListInput.value = Array.isArray(tracker.tags)
+    ? tracker.tags.join(", ")
+    : "";
+  
 
   if (trackerPreview) {
     trackerPreview.textContent = tracker.name || "Enter a tracker";
@@ -295,20 +343,27 @@ async function loadTrackers() {
     );
 
     occurrences = {};
-
+    entries = {};
+    
     trackers.forEach((tracker) => {
       occurrences[tracker.id] = new Set();
+      entries[tracker.id] = {};
     });
-
+    
     entrySnapshot.docs.forEach((document) => {
       const entry = document.data();
-
+    
       if (
         entry.trackerId &&
         entry.date &&
         occurrences[entry.trackerId]
       ) {
         occurrences[entry.trackerId].add(entry.date);
+    
+        entries[entry.trackerId][entry.date] = {
+          value: entry.value ?? null,
+          tags: Array.isArray(entry.tags) ? entry.tags : []
+        };
       }
     });
 
@@ -359,6 +414,99 @@ function renderTrackers() {
     .join("");
 }
 
+
+function hasEntryOptions(tracker) {
+  return (
+    tracker.valueEnabled === true ||
+    (
+      tracker.tagsEnabled === true &&
+      Array.isArray(tracker.tags) &&
+      tracker.tags.length > 0
+    )
+  );
+}
+
+
+function renderEntryEditor(tracker) {
+  const value = entryDraft?.value ?? "";
+  const selectedTags = entryDraft?.tags || [];
+
+  return `
+    <div class="tracker-entry-editor">
+
+      ${
+        tracker.valueEnabled
+          ? `
+            <div class="tracker-entry-field">
+              <label>
+                ${escapeHTML(tracker.valueLabel || "Value")}
+                ${tracker.valueUnit
+                  ? `(${escapeHTML(tracker.valueUnit)})`
+                  : ""}
+              </label>
+
+              <input
+                type="number"
+                step="any"
+                class="tracker-entry-value"
+                value="${escapeHTML(value)}"
+                placeholder="Enter value"
+              >
+            </div>
+          `
+          : ""
+      }
+
+      ${
+        tracker.tagsEnabled &&
+        Array.isArray(tracker.tags) &&
+        tracker.tags.length
+          ? `
+            <div class="tracker-entry-field">
+              <label>Tags</label>
+
+              <div class="tracker-entry-tags">
+                ${tracker.tags.map((tag, index) => `
+                  <button
+                    type="button"
+                    class="tracker-entry-tag ${
+                      selectedTags.includes(tag) ? "selected" : ""
+                    }"
+                    data-entry-tag-index="${index}"
+                  >
+                    ${escapeHTML(tag)}
+                  </button>
+                `).join("")}
+              </div>
+            </div>
+          `
+          : ""
+      }
+
+      <div class="tracker-entry-actions">
+        <button
+          type="button"
+          class="tracker-entry-cancel"
+          data-entry-cancel
+        >
+          Cancel
+        </button>
+
+        <button
+          type="button"
+          class="tracker-entry-confirm"
+          data-entry-confirm
+        >
+          Confirm
+        </button>
+      </div>
+
+    </div>
+  `;
+}
+
+
+
 function renderTrackerCard(tracker) {
   const color = tracker.color || COLORS[0];
   const selectedDate = selectedDates[tracker.id] || today;
@@ -367,6 +515,10 @@ function renderTrackerCard(tracker) {
     occurrences[tracker.id]?.has(selectedDate) || false;
 
   const days = occurrences[tracker.id] || new Set();
+
+  const editorOpen =
+    entryEditor?.trackerId === tracker.id &&
+    entryEditor?.date === selectedDate;
 
   return `
     <article
@@ -402,7 +554,11 @@ function renderTrackerCard(tracker) {
         </div>
       </div>
 
-      
+      ${
+        editorOpen
+          ? renderEntryEditor(tracker)
+          : ""
+      }
 
       <div class="tracker-calendar">
 
@@ -490,6 +646,14 @@ function renderYearGrid(trackerId, completedDates, color) {
   }).join("");
 }
 
+
+function handleEntryEditorInput(event) {
+  if (!event.target.matches(".tracker-entry-value")) return;
+  if (!entryDraft) return;
+
+  entryDraft.value = event.target.value;
+}
+
 // ======================================================
 // SELEZIONE DATA
 // ======================================================
@@ -523,15 +687,104 @@ async function handleTrackerClick(event) {
   }
 
   // Click sulla spunta: completa o rimuove
+  // CONFERMA REGISTRAZIONE
+  if (event.target.closest("[data-entry-confirm]")) {
+    if (!entryEditor) return;
+  
+    await saveEntryOccurrence(
+      entryEditor.trackerId,
+      entryEditor.date
+    );
+  
+    return;
+  }
+  
+  // ANNULLA REGISTRAZIONE
+  if (event.target.closest("[data-entry-cancel]")) {
+    entryEditor = null;
+    entryDraft = null;
+    renderTrackers();
+    return;
+  }
+  
+  // SELEZIONE TAG
+  const tagButton = event.target.closest("[data-entry-tag-index]");
+  
+  if (tagButton) {
+    if (!entryEditor || !entryDraft) return;
+  
+    const tracker = trackers.find(
+      (item) => item.id === entryEditor.trackerId
+    );
+  
+    const tag = tracker?.tags?.[
+      Number(tagButton.dataset.entryTagIndex)
+    ];
+  
+    if (!tag) return;
+  
+    const selected = entryDraft.tags.includes(tag);
+  
+    entryDraft.tags = selected
+      ? entryDraft.tags.filter((item) => item !== tag)
+      : [...entryDraft.tags, tag];
+  
+    renderTrackers();
+    return;
+  }
+  
+  // CLICK SULLA SPUNTA
   const checkButton = event.target.closest("[data-check-tracker]");
-
+  
   if (checkButton) {
-    await toggleOccurrence(checkButton.dataset.checkTracker);
+    const trackerId = checkButton.dataset.checkTracker;
+    const tracker = trackers.find(
+      (item) => item.id === trackerId
+    );
+  
+    const dateString = selectedDates[trackerId] || today;
+    const completed = occurrences[trackerId]?.has(dateString) || false;
+  
+    // Se già completato, rimuove direttamente
+    if (completed) {
+      await toggleOccurrence(trackerId);
+      return;
+    }
+  
+    // Se il modulo è già aperto, lo chiude
+    if (
+      entryEditor?.trackerId === trackerId &&
+      entryEditor?.date === dateString
+    ) {
+      entryEditor = null;
+      entryDraft = null;
+      renderTrackers();
+      return;
+    }
+  
+    // Tracker semplice: completa immediatamente
+    if (!hasEntryOptions(tracker)) {
+      await toggleOccurrence(trackerId);
+      return;
+    }
+  
+    // Tracker configurato: apre il modulo
+    entryEditor = {
+      trackerId,
+      date: dateString
+    };
+  
+    entryDraft = {
+      value: "",
+      tags: []
+    };
+  
+    renderTrackers();
     return;
   }
 
   // Non aprire il modal cliccando sui controlli o sul calendario
-  if (event.target.closest(".tracker-card-controls, .tracker-calendar")) {
+  if (event.target.closest(".tracker-card-controls, .tracker-calendar, .tracker-entry-editor")) {
     return;
   }
 
@@ -595,6 +848,32 @@ async function createTracker(event) {
 
   const name = nameInput.value.trim();
   const color = colorInput.value;
+  
+  // NUMERIC VALUE
+  const valueEnabled = valueEnabledInput.checked;
+  const valueLabel = valueLabelInput.value.trim();
+  const valueUnit = valueUnitInput.value.trim();
+  
+  // TAGS
+  const tagsEnabled = tagsEnabledInput.checked;
+  
+  const tags = tagsListInput.value
+    .split(",")
+    .map((tag) => tag.trim())
+    .filter(Boolean)
+    .filter((tag, index, array) =>
+      array.findIndex(
+        (item) => item.toLowerCase() === tag.toLowerCase()
+      ) === index
+    );
+  
+  const trackerConfig = {
+    valueEnabled,
+    valueLabel: valueEnabled ? valueLabel : "",
+    valueUnit: valueEnabled ? valueUnit : "",
+    tagsEnabled,
+    tags: tagsEnabled ? tags : []
+  };
 
   if (!name) return;
 
@@ -612,13 +891,15 @@ async function createTracker(event) {
 
       await updateDoc(trackerRef, {
         name,
-        color
+        color,
+        ...trackerConfig
       });
 
     } else {
       await addDoc(trackersCollection(), {
         name,
         color,
+        ...trackerConfig,
         createdAt: serverTimestamp()
       });
     }
