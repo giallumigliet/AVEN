@@ -2052,6 +2052,14 @@ function renderStats() {
     statsTrackersScroll.scrollLeft = statsTrackersScroll.scrollWidth;
   }
 
+  const tagChartScroll = trackerList.querySelector(
+    ".tracker-tag-chart-scroll"
+  );
+
+  if (tagChartScroll) {
+    tagChartScroll.scrollLeft = tagChartScroll.scrollWidth;
+  }
+
   const valueChartScroll = trackerList.querySelector(
     ".tracker-value-chart-scroll"
   );
