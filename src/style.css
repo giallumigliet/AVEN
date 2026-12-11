@@ -2282,18 +2282,6 @@ body.light-mode .tracker-date-input {
   min-width: 0;
 }
 
-.tracker-stats-selected-heading {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.tracker-stats-selected-heading h3 {
-  margin: 0;
-  color: var(--color-text);
-  font-size: 14px;
-  font-weight: 500;
-}
 
 .tracker-stats-detail {
   display: flex;
