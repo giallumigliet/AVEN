@@ -2330,7 +2330,12 @@ body.light-mode .tracker-date-input {
 }
 
 
-
+.tracker-value-chart-value {
+  fill: var(--color-text);
+  font-size: 9px;
+  font-weight: 500;
+  pointer-events: none;
+}
 
 
 
