@@ -63,6 +63,7 @@ let selectedDates = {};
 let entryEditor = null;
 let entryDraft = null;
 
+let animateEntryEditor = false;
 let showingStats = false;
 let isLoading = false;
 let editingTrackerId = null;
@@ -548,7 +549,8 @@ function renderTrackerCard(tracker) {
           >
 
           <div
-            class="tracker-check-button ${completed ? "completed" : ""} ${editorOpen ? "editor-open" : ""}"
+            class="tracker-check-button ${completed ? "completed" : ""} ${editorOpen ? "editor-open" : ""}
+${editorOpen && animateEntryEditor ? "animate-open" : ""}"
             data-check-tracker="${tracker.id}"
             role="button"
             tabindex="${editorOpen ? "-1" : "0"}"
@@ -781,6 +783,7 @@ async function handleTrackerClick(event) {
     }
   
     // Tracker configurato: apre il modulo
+    animateEntryEditor = true;
     entryEditor = {
       trackerId,
       date: dateString
@@ -792,6 +795,7 @@ async function handleTrackerClick(event) {
     };
   
     renderTrackers();
+    animateEntryEditor = false;
     return;
   }
 
