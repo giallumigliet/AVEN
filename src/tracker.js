@@ -631,12 +631,40 @@ function renderYearGrid(trackerId, completedDates, color) {
 
     const isCurrentYear = date.getFullYear() === year;
     const isFuture = dateString > today;
+    
     const isCompleted = completedDates.has(dateString);
-
+    const entry = entries[trackerId]?.[dateString];
+    
+    const details = [];
+    
+    if (entry?.value !== null && entry?.value !== undefined) {
+      const valueLabel = trackers.find(
+        (tracker) => tracker.id === trackerId
+      )?.valueLabel || "Value";
+    
+      const valueUnit = trackers.find(
+        (tracker) => tracker.id === trackerId
+      )?.valueUnit || "";
+    
+      details.push(
+        `${valueLabel}: ${entry.value}${valueUnit ? ` ${valueUnit}` : ""}`
+      );
+    }
+    
+    if (entry?.tags?.length) {
+      details.push(`Tags: ${entry.tags.join(", ")}`);
+    }
+    
+    const ariaLabel = [
+      formatDate(dateString),
+      ...(isCompleted ? ["Completed"] : []),
+      ...details
+    ].join(" · ");
+    
     const style = isCompleted
       ? `background-color: ${color};`
       : "";
-
+    
     return `
       <button
         type="button"
@@ -644,7 +672,8 @@ function renderYearGrid(trackerId, completedDates, color) {
         style="${style}"
         data-calendar-date="${dateString}"
         data-calendar-tracker="${trackerId}"
-        title="${formatDate(dateString)}${isCompleted ? " · Completed" : ""}"
+        aria-label="${escapeHTML(ariaLabel)}"
+        title="${escapeHTML(ariaLabel)}"
         ${isFuture || !isCurrentYear ? "disabled" : ""}
       ></button>
     `;
