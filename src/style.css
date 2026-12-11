@@ -2066,6 +2066,7 @@ body.light-mode .tracker-date-input {
 }
 
 .tracker-chart-plot {
+  padding-top: 16px;
   position: relative;
   flex: 0 0 165px;
   height: 165px;
