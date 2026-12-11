@@ -142,6 +142,9 @@ export function initTracker() {
       trackers = [];
       occurrences = {};
       selectedDates = {};
+      entries = {};
+      entryEditor = null;
+      entryDraft = null;
       trackerList.innerHTML = "";
       return;
     }
@@ -1037,6 +1040,7 @@ async function deleteTracker() {
 
     delete occurrences[trackerId];
     delete selectedDates[trackerId];
+    delete entries[trackerId];
 
     editingTrackerId = null;
 
