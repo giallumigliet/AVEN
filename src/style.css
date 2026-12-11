@@ -2203,6 +2203,131 @@ body.light-mode .tracker-date-input {
 
 
 
+/* SINGLE TRACKER STATS */
+
+.tracker-stats-trackers {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--color-card-border);
+  border-radius: 17px;
+  background: var(--color-card);
+  min-width: 0;
+}
+
+.tracker-stats-tabs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 0 8px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-muted-dark) transparent;
+}
+
+.tracker-stats-tab {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 11px;
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+  background: transparent;
+  color: var(--color-muted);
+  font: inherit;
+  font-size: 11px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background .2s ease, color .2s ease, border-color .2s ease;
+}
+
+.tracker-stats-tab:hover {
+  background: var(--color-surface-hover);
+  color: var(--color-text);
+}
+
+.tracker-stats-tab.active {
+  color: var(--color-text);
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+
+.tracker-stats-tab-dot,
+.tracker-stats-selected-dot {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  border-radius: 50%;
+}
+
+.tracker-stats-selected {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+.tracker-stats-selected-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tracker-stats-selected-heading h3 {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.tracker-stats-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-width: 0;
+}
+
+.tracker-stats-detail-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.tracker-stats-detail-empty {
+  padding: 16px 0;
+  color: var(--color-muted);
+  font-size: 12px;
+}
+
+/* VALUE LINE CHART */
+
+.tracker-value-chart-scroll {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-muted-dark) transparent;
+}
+
+.tracker-value-chart {
+  display: block;
+  max-width: none;
+  overflow: visible;
+}
+
+.tracker-value-chart-gridline {
+  stroke: var(--color-border);
+  stroke-width: 1;
+}
+
+.tracker-value-chart-label {
+  fill: var(--color-muted);
+  font-size: 9px;
+}
+
 
 
 
