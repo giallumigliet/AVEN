@@ -669,6 +669,8 @@ function handleDateChange(event) {
   if (!selectedDate || selectedDate > today) return;
 
   selectedDates[trackerId] = selectedDate;
+  entryEditor = null;
+  entryDraft = null;
 
   renderTrackers();
 }
@@ -799,6 +801,72 @@ async function handleTrackerClick(event) {
 // ======================================================
 // AGGIUNTA / RIMOZIONE REGISTRAZIONE
 // ======================================================
+async function saveEntryOccurrence(trackerId, dateString) {
+  if (!currentUser || !entryDraft) return;
+
+  const tracker = trackers.find(
+    (item) => item.id === trackerId
+  );
+
+  if (!tracker) return;
+
+  const entryData = {
+    trackerId,
+    date: dateString,
+    createdAt: serverTimestamp()
+  };
+
+  // Salva il valore numerico solo se compilato
+  if (tracker.valueEnabled && entryDraft.value.trim() !== "") {
+    const numericValue = Number(entryDraft.value);
+
+    if (!Number.isFinite(numericValue)) {
+      alert("Please enter a valid number.");
+      return;
+    }
+
+    entryData.value = numericValue;
+  }
+
+  // Salva i tag selezionati
+  if (tracker.tagsEnabled && entryDraft.tags.length) {
+    entryData.tags = [...entryDraft.tags];
+  }
+
+  try {
+    await setDoc(
+      trackerEntryDocument(trackerId, dateString),
+      entryData
+    );
+
+    if (!occurrences[trackerId]) {
+      occurrences[trackerId] = new Set();
+    }
+
+    if (!entries[trackerId]) {
+      entries[trackerId] = {};
+    }
+
+    occurrences[trackerId].add(dateString);
+
+    entries[trackerId][dateString] = {
+      value: entryData.value ?? null,
+      tags: entryData.tags ?? []
+    };
+
+    entryEditor = null;
+    entryDraft = null;
+
+    renderTrackers();
+
+  } catch (error) {
+    console.error("Errore salvataggio registrazione:", error);
+    alert("Unable to save entry.");
+  }
+}
+
+
+
 
 async function toggleOccurrence(trackerId) {
   if (!currentUser) return;
@@ -812,7 +880,15 @@ async function toggleOccurrence(trackerId) {
   try {
     if (completed) {
       await deleteDoc(entryDocument);
+    
       occurrences[trackerId].delete(dateString);
+    
+      if (entries[trackerId]) {
+        delete entries[trackerId][dateString];
+      }
+    
+      entryEditor = null;
+      entryDraft = null;
     } else {
       await setDoc(entryDocument, {
         trackerId,
@@ -825,6 +901,14 @@ async function toggleOccurrence(trackerId) {
       }
 
       occurrences[trackerId].add(dateString);
+      if (!entries[trackerId]) {
+        entries[trackerId] = {};
+      }
+      
+      entries[trackerId][dateString] = {
+        value: null,
+        tags: []
+      };
     }
 
     renderTrackers();
