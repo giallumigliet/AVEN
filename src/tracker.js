@@ -2227,7 +2227,7 @@ function renderStats() {
   );
   
   if (statsTrackersScroll) {
-    statsTrackersScroll.scrollLeft = statsTrackersScroll.scrollWidth;
+    statsTrackersScroll.scrollRight = statsTrackersScroll.scrollWidth;
   }
 
   const tagChartScroll = trackerList.querySelector(
