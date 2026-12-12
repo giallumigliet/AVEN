@@ -1877,60 +1877,225 @@ function renderTrackerTagsChart(tracker) {
 }
 
 
+
+
+function renderTrackerStatsCalendar(tracker) {
+  const days = occurrences[tracker.id] || new Set();
+  const trackerEntries = entries[tracker.id] || {};
+
+  const trackerColor = tracker.color || COLORS[0];
+  const tags = Array.isArray(tracker.tags) ? tracker.tags : [];
+
+  // Parte dal primo mese con un'occorrenza.
+  const recordedDates = [...days].sort();
+
+  let startDate;
+
+  if (recordedDates.length) {
+    const [year, month] = recordedDates[0].split("-").map(Number);
+    startDate = new Date(year, month - 1, 1, 12);
+  } else {
+    const now = new Date();
+    startDate = new Date(now.getFullYear(), now.getMonth(), 1, 12);
+  }
+
+  const currentDate = new Date(`${today}T12:00:00`);
+  const currentMonth = new Date(
+    currentDate.getFullYear(),
+    currentDate.getMonth(),
+    1,
+    12
+  );
+
+  const monthsHTML = [];
+  const cursor = new Date(startDate);
+
+  while (cursor <= currentMonth) {
+    const year = cursor.getFullYear();
+    const month = cursor.getMonth();
+
+    const firstDay = new Date(year, month, 1, 12);
+    const lastDay = new Date(year, month + 1, 0, 12);
+
+    const leadingDays = firstDay.getDay();
+    const totalDays = lastDay.getDate();
+
+    const totalCells = Math.ceil(
+      (leadingDays + totalDays) / 7
+    ) * 7;
+
+    const totalWeeks = totalCells / 7;
+
+    const cells = [];
+
+    // Celle vuote prima del primo giorno del mese.
+    for (let i = 0; i < leadingDays; i++) {
+      cells.push(`<span class="tracker-single-calendar-empty"></span>`);
+    }
+
+    for (let day = 1; day <= totalDays; day++) {
+      const date = new Date(year, month, day, 12);
+      const dateString = getLocalDateString(date);
+
+      const isFuture = dateString > today;
+      const isCompleted = days.has(dateString);
+
+      const entry = trackerEntries[dateString];
+      const selectedTags = tags.filter(tag =>
+        Array.isArray(entry?.tags) && entry.tags.includes(tag)
+      );
+
+      const colors = selectedTags.map((tag) => {
+        const index = tags.indexOf(tag);
+        return COLORS[index % COLORS.length];
+      });
+
+      let background = "";
+
+      if (isCompleted) {
+        if (colors.length === 1) {
+          background = colors[0];
+        } else if (colors.length > 1) {
+          const stops = colors.map((color, index) => {
+            const start = (index / colors.length) * 100;
+            const end = ((index + 1) / colors.length) * 100;
+
+            return `${color} ${start}% ${end}%`;
+          });
+
+          background = `linear-gradient(135deg, ${stops.join(", ")})`;
+        } else {
+          background = trackerColor;
+        }
+      }
+
+      const details = [];
+
+      if (selectedTags.length) {
+        details.push(`Tags: ${selectedTags.join(", ")}`);
+      }
+
+      if (entry?.value !== null && entry?.value !== undefined) {
+        details.push(
+          `${tracker.valueLabel || "Value"}: ${entry.value}${tracker.valueUnit ? ` ${tracker.valueUnit}` : ""}`
+        );
+      }
+
+      const tooltip = [
+        formatDate(dateString),
+        ...(isCompleted ? ["Completed"] : []),
+        ...details
+      ].join(" · ");
+
+      cells.push(`
+        <div
+          class="tracker-single-calendar-day ${isCompleted ? "completed" : ""} ${isFuture ? "future" : ""}"
+          style="${background ? `background: ${background};` : ""}"
+          title="${escapeHTML(tooltip)}"
+        ></div>
+      `);
+    }
+
+    // Celle vuote dopo l'ultimo giorno.
+    while (cells.length < totalCells) {
+      cells.push(`<span class="tracker-single-calendar-empty"></span>`);
+    }
+
+    const monthLabel = cursor.toLocaleDateString("en", {
+      month: "short",
+      year: "2-digit"
+    });
+
+    monthsHTML.push(`
+      <div class="tracker-single-calendar-month">
+        <span class="tracker-single-calendar-month-label">
+          ${monthLabel}
+        </span>
+
+        <div
+          class="tracker-single-calendar-grid"
+          style="grid-template-columns: repeat(${totalWeeks}, 15px)"
+        >
+          ${cells.join("")}
+        </div>
+      </div>
+    `);
+
+    cursor.setMonth(cursor.getMonth() + 1);
+  }
+
+  return `
+    <div class="tracker-single-calendar-section">
+      <span class="tracker-stats-label">ACTIVITY</span>
+
+      <div class="tracker-single-calendar-scroll">
+        <div class="tracker-single-calendar">
+          ${monthsHTML.join("")}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+
+
+
 // ======================================================
 // STATISTICHE SINGOLO TRACKER
 // ======================================================
 
+
 function renderSingleTrackerStats(tracker) {
   const hasValues = tracker.valueEnabled === true;
+
   const hasTags = (
     tracker.tagsEnabled === true &&
     Array.isArray(tracker.tags) &&
     tracker.tags.length > 0
   );
 
-  if (!hasValues && !hasTags) {
-    return `
-      <div class="tracker-stats-detail-empty">
-        No additional statistics available for this tracker.
-      </div>
-    `;
-  }
-
   return `
-    <div class="tracker-stats-detail">
+    ${renderTrackerStatsCalendar(tracker)}
 
-      ${
-        hasValues
-          ? `
-            <div class="tracker-stats-detail-section">
-              <span class="tracker-stats-label">
-                ${escapeHTML(
-                  (tracker.valueLabel || "VALUE").toUpperCase()
-                )} OVER TIME
-              </span>
+    ${
+      hasValues || hasTags
+        ? `
+          <div class="tracker-stats-detail">
 
-              ${renderTrackerValueChart(tracker)}
-            </div>
-          `
-          : ""
-      }
+            ${
+              hasValues
+                ? `
+                  <div class="tracker-stats-detail-section">
+                    <span class="tracker-stats-label">
+                      ${escapeHTML(
+                        (tracker.valueLabel || "VALUE").toUpperCase()
+                      )} OVER TIME
+                    </span>
 
-      ${
-        hasTags
-          ? `
-            <div class="tracker-stats-detail-section">
-              <span class="tracker-stats-label">
-                TAG ACTIVITY
-              </span>
+                    ${renderTrackerValueChart(tracker)}
+                  </div>
+                `
+                : ""
+            }
 
-              ${renderTrackerTagsChart(tracker)}
-            </div>
-          `
-          : ""
-      }
+            ${
+              hasTags
+                ? `
+                  <div class="tracker-stats-detail-section">
+                    <span class="tracker-stats-label">
+                      TAG ACTIVITY
+                    </span>
 
-    </div>
+                    ${renderTrackerTagsChart(tracker)}
+                  </div>
+                `
+                : ""
+            }
+
+          </div>
+        `
+        : ""
+    }
   `;
 }
 
@@ -2054,6 +2219,15 @@ function renderStats() {
   if (valueChartScroll) {
     valueChartScroll.scrollLeft = valueChartScroll.scrollWidth;
   }
+
+  const singleCalendarScroll = trackerList.querySelector(
+    ".tracker-single-calendar-scroll"
+  );
+
+  if (singleCalendarScroll) {
+    singleCalendarScroll.scrollLeft = singleCalendarScroll.scrollWidth;
+  }
+
 }
 
 
