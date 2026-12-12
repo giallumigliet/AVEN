@@ -1819,7 +1819,7 @@ function renderTrackerTagsChart(tracker) {
             style="
               height: ${count ? Math.max(height, 2) : 0}%;
               background-color: ${tracker.color || COLORS[0]};
-              opacity: ${0.35 + (index / Math.max(tags.length - 1, 1)) * 0.65};
+              opacity: ${0.2 + (index / Math.max(tags.length - 1, 1)) * 0.6};
             "
             title="${escapeHTML(tooltip)}"
           >
@@ -1846,7 +1846,7 @@ function renderTrackerTagsChart(tracker) {
         class="tracker-chart-legend-dot"
         style="
           background-color: ${tracker.color || COLORS[0]};
-          opacity: ${0.35 + (index / Math.max(tags.length - 1, 1)) * 0.65};
+          opacity: ${0.2 + (index / Math.max(tags.length - 1, 1)) * 0.6};
         "
       ></span>
       <span>${escapeHTML(tag)}</span>
