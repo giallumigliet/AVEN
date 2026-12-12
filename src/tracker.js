@@ -1819,7 +1819,7 @@ function renderTrackerTagsChart(tracker) {
             style="
               height: ${count ? Math.max(height, 2) : 0}%;
               background-color: ${tracker.color || COLORS[0]};
-              opacity: ${count ? 0.45 + (index / Math.max(tags.length, 1)) * 0.55 : 0};
+              opacity: ${0.35 + (index / Math.max(tags.length - 1, 1)) * 0.65};
             "
             title="${escapeHTML(tooltip)}"
           >
@@ -1846,7 +1846,7 @@ function renderTrackerTagsChart(tracker) {
         class="tracker-chart-legend-dot"
         style="
           background-color: ${tracker.color || COLORS[0]};
-          opacity: ${0.45 + (index / Math.max(tags.length, 1)) * 0.55};
+          opacity: ${0.35 + (index / Math.max(tags.length - 1, 1)) * 0.65};
         "
       ></span>
       <span>${escapeHTML(tag)}</span>
@@ -1879,6 +1879,7 @@ function renderTrackerTagsChart(tracker) {
 
 
 
+
 function renderTrackerStatsCalendar(tracker) {
   const days = occurrences[tracker.id] || new Set();
   const trackerEntries = entries[tracker.id] || {};
@@ -1886,7 +1887,11 @@ function renderTrackerStatsCalendar(tracker) {
   const trackerColor = tracker.color || COLORS[0];
   const tags = Array.isArray(tracker.tags) ? tracker.tags : [];
 
-  // Parte dal primo mese con un'occorrenza.
+  // Stessa progressione di opacità del grafico TAG.
+  const getTagOpacity = (index) => (
+    0.35 + (index / Math.max(tags.length - 1, 1)) * 0.65
+  );
+
   const recordedDates = [...days].sort();
 
   let startDate;
@@ -1928,9 +1933,10 @@ function renderTrackerStatsCalendar(tracker) {
 
     const cells = [];
 
-    // Celle vuote prima del primo giorno del mese.
     for (let i = 0; i < leadingDays; i++) {
-      cells.push(`<span class="tracker-single-calendar-empty"></span>`);
+      cells.push(`
+        <span class="tracker-single-calendar-empty"></span>
+      `);
     }
 
     for (let day = 1; day <= totalDays; day++) {
@@ -1941,26 +1947,39 @@ function renderTrackerStatsCalendar(tracker) {
       const isCompleted = days.has(dateString);
 
       const entry = trackerEntries[dateString];
+
       const selectedTags = tags.filter(tag =>
         Array.isArray(entry?.tags) && entry.tags.includes(tag)
       );
 
-      const colors = selectedTags.map((tag) => {
+      const tagColors = selectedTags.map(tag => {
         const index = tags.indexOf(tag);
-        return COLORS[index % COLORS.length];
+        const opacity = getTagOpacity(index);
+
+        return {
+          color: trackerColor,
+          opacity
+        };
       });
 
       let background = "";
 
       if (isCompleted) {
-        if (colors.length === 1) {
-          background = colors[0];
-        } else if (colors.length > 1) {
-          const stops = colors.map((color, index) => {
-            const start = (index / colors.length) * 100;
-            const end = ((index + 1) / colors.length) * 100;
+        if (tagColors.length === 1) {
+          const { color, opacity } = tagColors[0];
 
-            return `${color} ${start}% ${end}%`;
+          background = `
+            color-mix(in srgb, ${color} ${opacity * 100}%, transparent)
+          `;
+        } else if (tagColors.length > 1) {
+          const stops = tagColors.map(({ color, opacity }, index) => {
+            const start = (index / tagColors.length) * 100;
+            const end = ((index + 1) / tagColors.length) * 100;
+
+            return `
+              color-mix(in srgb, ${color} ${opacity * 100}%, transparent)
+              ${start}% ${end}%
+            `;
           });
 
           background = `linear-gradient(135deg, ${stops.join(", ")})`;
@@ -1992,13 +2011,16 @@ function renderTrackerStatsCalendar(tracker) {
           class="tracker-single-calendar-day ${isCompleted ? "completed" : ""} ${isFuture ? "future" : ""}"
           style="${background ? `background: ${background};` : ""}"
           title="${escapeHTML(tooltip)}"
-        ></div>
+        >
+          <span>${day}</span>
+        </div>
       `);
     }
 
-    // Celle vuote dopo l'ultimo giorno.
     while (cells.length < totalCells) {
-      cells.push(`<span class="tracker-single-calendar-empty"></span>`);
+      cells.push(`
+        <span class="tracker-single-calendar-empty"></span>
+      `);
     }
 
     const monthLabel = cursor.toLocaleDateString("en", {
