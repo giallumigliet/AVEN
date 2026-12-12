@@ -2397,7 +2397,7 @@ body.light-mode .tracker-date-input {
   align-items: center;
   justify-content: center;
 
-  color: var(--color-text);
+  color: var(--color-muted-dark);
   font-size: 9px;
   line-height: 1;
   font-weight: 500;
@@ -2405,6 +2405,7 @@ body.light-mode .tracker-date-input {
 
 
 .tracker-single-calendar-day.completed {
+  color: var(--color-text);
   opacity: 1;
 }
 
