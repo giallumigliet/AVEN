@@ -1889,7 +1889,7 @@ function renderTrackerStatsCalendar(tracker) {
 
   // Stessa progressione di opacità del grafico TAG.
   const getTagOpacity = (index) => (
-    0.35 + (index / Math.max(tags.length - 1, 1)) * 0.65
+    0.2 + (index / Math.max(tags.length - 1, 1)) * 0.6
   );
 
   const recordedDates = [...days].sort();
