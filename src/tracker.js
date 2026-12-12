@@ -2011,7 +2011,7 @@ function renderTrackerStatsCalendar(tracker) {
           class="tracker-single-calendar-day ${isCompleted ? "completed" : ""} ${isFuture ? "future" : ""}"
           style="
             ${background ? `background: ${background};` : ""}
-            ${isCompleted && colors.length === 0 ? `border: 1px solid ${trackerColor};` : ""}
+            ${isCompleted && tagColors.length === 0 ? `border: 1px solid ${trackerColor};` : ""}
           "
           title="${escapeHTML(tooltip)}"
         >
