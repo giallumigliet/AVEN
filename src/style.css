@@ -2339,6 +2339,82 @@ body.light-mode .tracker-date-input {
 
 
 
+/* SINGLE TRACKER MONTHLY CALENDAR */
+
+.tracker-single-calendar-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.tracker-single-calendar-scroll {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-muted-dark) transparent;
+}
+
+.tracker-single-calendar {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  width: max-content;
+  padding: 3px 1px 5px;
+}
+
+.tracker-single-calendar-month {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+.tracker-single-calendar-month-label {
+  color: var(--color-muted);
+  font-size: 10px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.tracker-single-calendar-grid {
+  display: grid;
+  grid-template-rows: repeat(7, 15px);
+  grid-auto-flow: column;
+  grid-auto-columns: 15px;
+  gap: 4px;
+}
+
+.tracker-single-calendar-day {
+  width: 15px;
+  height: 15px;
+  border-radius: 3px;
+  background: var(--color-surface-hover);
+  transition: opacity .15s ease;
+}
+
+.tracker-single-calendar-day.completed {
+  opacity: 1;
+}
+
+.tracker-single-calendar-day.future {
+  opacity: .35;
+}
+
+.tracker-single-calendar-empty {
+  width: 15px;
+  height: 15px;
+  visibility: hidden;
+}
+
+.tracker-single-calendar-day:hover {
+  outline: 1px solid var(--color-text);
+  outline-offset: 1px;
+}
+
+
+
 
 /* =========================================================
    ROUTINE FORM
