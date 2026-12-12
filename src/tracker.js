@@ -1819,7 +1819,7 @@ function renderTrackerTagsChart(tracker) {
             style="
               height: ${count ? Math.max(height, 2) : 0}%;
               background-color: ${tracker.color || COLORS[0]};
-              opacity: ${0.2 + (index / Math.max(tags.length - 1, 1)) * 0.6};
+              opacity: ${0.35 + (index / Math.max(tags.length - 1, 1)) * 0.65};
             "
             title="${escapeHTML(tooltip)}"
           >
@@ -1846,7 +1846,7 @@ function renderTrackerTagsChart(tracker) {
         class="tracker-chart-legend-dot"
         style="
           background-color: ${tracker.color || COLORS[0]};
-          opacity: ${0.2 + (index / Math.max(tags.length - 1, 1)) * 0.6};
+          opacity: ${0.35 + (index / Math.max(tags.length - 1, 1)) * 0.65};
         "
       ></span>
       <span>${escapeHTML(tag)}</span>
@@ -1889,7 +1889,7 @@ function renderTrackerStatsCalendar(tracker) {
 
   // Stessa progressione di opacità del grafico TAG.
   const getTagOpacity = (index) => (
-    0.2 + (index / Math.max(tags.length - 1, 1)) * 0.6
+    0.35 + (index / Math.max(tags.length - 1, 1)) * 0.65
   );
 
   const recordedDates = [...days].sort();
@@ -1984,7 +1984,7 @@ function renderTrackerStatsCalendar(tracker) {
 
           background = `linear-gradient(135deg, ${stops.join(", ")})`;
         } else {
-          background = trackerColor;
+          background = "var(--color-surface-hover)";
         }
       }
 
@@ -2009,12 +2009,16 @@ function renderTrackerStatsCalendar(tracker) {
       cells.push(`
         <div
           class="tracker-single-calendar-day ${isCompleted ? "completed" : ""} ${isFuture ? "future" : ""}"
-          style="${background ? `background: ${background};` : ""}"
+          style="
+            ${background ? `background: ${background};` : ""}
+            ${isCompleted && colors.length === 0 ? `border: 1px solid ${trackerColor};` : ""}
+          "
           title="${escapeHTML(tooltip)}"
         >
           <span>${day}</span>
         </div>
       `);
+
     }
 
     while (cells.length < totalCells) {
