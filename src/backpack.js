@@ -776,19 +776,23 @@ function renderBackpacks(snapshot) {
   backpacksList.innerHTML = "";
 
   if (snapshot.empty) {
-    backpacksList.innerHTML = `
-      <div class="backpacks-empty">
-        <span>Nessun viaggio</span>
-        <small>Crea il tuo primo viaggio con il pulsante +</small>
-      </div>
-    `;
+  backpacksList.innerHTML = `
+    <div class="backpacks-empty backpacks-list-empty">
+      <span>Nessun viaggio</span>
+      <small>Crea il tuo primo viaggio con il pulsante +</small>
+    </div>
+  `;
 
-    if (currentBackpackId) {
-      showBackpacksList();
-    }
+  backpacksList.classList.add("is-empty");
 
-    return;
+  if (currentBackpackId) {
+    showBackpacksList();
   }
+
+  return;
+}
+
+backpacksList.classList.remove("is-empty");
 
   snapshot.forEach((documentSnapshot) => {
     const data = documentSnapshot.data();
