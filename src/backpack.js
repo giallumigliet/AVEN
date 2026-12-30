@@ -91,7 +91,6 @@ function renderBackpackSourceCarousel() {
 }
 
 
-
 export async function openBackpackModal() {
   closeBackpackPanel();
 
