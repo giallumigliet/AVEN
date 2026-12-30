@@ -3919,7 +3919,7 @@ body.light-mode .tracker-date-input {
   height: 19px;
   border: 1.5px solid var(--color-card-border);
   border-radius: 50%;
-  background: transparent;
+  background: var(--color-panel);
   cursor: pointer;
   transition:
     background .2s ease,
